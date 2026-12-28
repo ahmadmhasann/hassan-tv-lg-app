@@ -1,0 +1,5 @@
+{
+  "id": "org.hassantv.app.service",
+  "description": "Keeps steady connections to the station's servers",
+  "services": [{ "name": "org.hassantv.app.service" }]
+}

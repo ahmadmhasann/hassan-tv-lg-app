@@ -1,0 +1,167 @@
+/* Colour themes; the names match the buttons in index.html. The logo has white
+   and gold lettering, so every background is dark. */
+:root {
+  --background: #06352b; --panel: #042821; --button: #0d5243; --line: #4d7a6c; --soft-text: #c9d6cf;
+  --text: #f6f1e3; --accent: #d9b65d; --accent-dark: #7a5a10;
+}
+:root[data-theme="blue"] {
+  --background: #0b2545; --panel: #071a33; --button: #173d6b; --line: #4f719c; --soft-text: #c8d3e0;
+}
+:root[data-theme="burgundy"] {
+  --background: #3a1018; --panel: #2a0b11; --button: #5e1f2b; --line: #8a5560; --soft-text: #dccdcf;
+}
+:root[data-theme="black"] {
+  --background: #141414; --panel: #0a0a0a; --button: #2c2c2c; --line: #5a5a5a; --soft-text: #cfcfcf;
+}
+:root[data-theme="turquoise"] {
+  --background: #04363f; --panel: #03272e; --button: #0c5663; --line: #4a8590; --soft-text: #c6d9dc;
+}
+:root[data-theme="purple"] {
+  --background: #2a1745; --panel: #1e1033; --button: #472a70; --line: #7a5fa3; --soft-text: #d6cee2;
+}
+:root[data-theme="brown"] {
+  --background: #33220f; --panel: #25180a; --button: #573c1e; --line: #8a6d4a; --soft-text: #ddd2c4;
+}
+:root[data-theme="grey"] {
+  --background: #28323a; --panel: #1c242a; --button: #43515c; --line: #74848f; --soft-text: #d0d6da;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: var(--background); }
+body { color: var(--text); font-family: "LG Smart UI", "Noto Naskh Arabic", "Noto Sans Arabic", sans-serif; }
+/* The TV leaves the video's area visible in its screensaver, so keep it tiny.
+   It never starts the screensaver over full-screen video; see settings.js. */
+#player { position: fixed; top: 0; left: 0; width: 1px; height: 1px; }
+.always-on #player, .night #player { width: 100%; height: 100%; }
+#screen {
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 1;
+  display: flex; flex-direction: column; padding: 44px 80px 36px;
+  background: var(--background);
+}
+header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+/* Taller than the header: it extends into the empty space below. */
+h1 { height: 170px; }
+#logo { display: block; height: 250px; }
+.datetime { text-align: left; }
+#clock { font-family: "LG Smart UI", "Noto Sans", sans-serif; font-size: 80px; font-weight: bold; line-height: 1.2; font-variant-numeric: tabular-nums; }
+#date { display: flex; align-items: center; justify-content: flex-end; margin-top: 8px; font-size: 36px; line-height: 1.3; }
+#date span + span { margin-right: 24px; padding-right: 24px; border-right: 3px solid var(--line); }
+#date-hijri { color: var(--accent); }
+
+.columns { flex: 1; min-height: 0; display: flex; }
+.now { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; margin-left: 72px; }
+#now-title { min-height: 180px; margin: 24px 0; font-size: 64px; line-height: 1.4; color: var(--text); }
+.now-info { display: flex; justify-content: space-between; min-height: 52px; font-size: 34px; color: var(--soft-text); }
+#progress { height: 16px; margin: 16px 0 28px; border-radius: 8px; background: var(--button); overflow: hidden; }
+#progress-fill { width: 0; height: 100%; border-radius: 8px; background: var(--accent); }
+#next { min-height: 48px; margin-bottom: 48px; font-size: 32px; color: var(--soft-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.today { width: 960px; display: flex; flex-direction: column; padding: 28px 32px; border-radius: 24px; background: var(--panel); }
+h3 { margin-bottom: 16px; font-size: 40px; color: var(--accent); }
+#programs-message { font-size: 30px; }
+/* Nine whole rows of 60px */
+#programs { position: relative; flex: none; height: 540px; overflow-y: scroll; list-style: none; }
+#programs::-webkit-scrollbar { display: none; }
+#programs li { display: flex; align-items: center; height: 60px; padding: 0 20px; border-radius: 12px; font-size: 30px; }
+#programs .time { flex: none; width: 150px; direction: ltr; text-align: right; color: var(--accent); }
+#programs .title { flex: 1; min-width: 0; margin-right: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#programs .duration { flex: none; width: 90px; margin-right: 16px; text-align: left; font-size: 26px; color: var(--soft-text); }
+#programs .past { opacity: 0.5; }
+#programs .current { background: var(--text); color: var(--background); font-weight: bold; }
+#programs .current .time, #programs .current .duration { color: var(--accent-dark); }
+
+#prayers { flex: none; display: flex; height: 92px; margin-top: 24px; padding: 10px; border-radius: 24px; background: var(--panel); list-style: none; }
+#prayers li { flex: 1; display: flex; align-items: center; justify-content: center; border-radius: 16px; font-size: 28px; }
+#prayers #prayers-city { flex: none; width: 140px; line-height: 1.25; text-align: center; color: var(--accent); }
+#prayers svg { flex: none; width: 36px; height: 36px; fill: var(--accent); }
+#prayers div { margin-right: 12px; line-height: 1.25; }
+#prayers .countdown { font-size: 24px; text-align: center; font-variant-numeric: tabular-nums; }
+.rounded, .night .exact, .night .seconds { display: none; }
+.night .rounded { display: inline; }
+#prayers .countdown:empty { display: none; }
+#prayers .time { display: inline-block; margin-right: 12px; direction: ltr; color: var(--accent); }
+#prayers .current { background: var(--text); color: var(--background); font-weight: bold; }
+#prayers .current svg { fill: var(--accent-dark); }
+#prayers .current .time { color: var(--accent-dark); }
+
+.live { display: flex; align-items: center; justify-content: space-between; height: 64px; }
+#visualizer { flex: none; width: 480px; height: 64px; }
+#status[data-state="retrying"] + #visualizer { display: none; }
+#status { display: flex; align-items: center; font-size: 34px; }
+.dot { width: 24px; height: 24px; margin-left: 20px; border-radius: 50%; background: var(--accent); }
+#status[data-state="playing"] .dot { background: #4fd18b; }
+#status[data-state="stopped"] .dot { background: #8fa39c; }
+#status[data-state="retrying"] .dot { background: #f08a5d; }
+.controls { display: flex; }
+button {
+  display: flex; align-items: center; justify-content: center;
+  min-width: 280px; margin-left: 24px; padding: 20px 32px;
+  font: inherit; font-size: 36px; color: var(--text);
+  background: var(--button); border: 4px solid transparent; border-radius: 16px; cursor: pointer;
+}
+button:focus { outline: none; color: var(--background); background: var(--text); border-color: var(--accent); }
+button svg { flex: none; width: 40px; height: 40px; margin-left: 16px; fill: currentColor; }
+#toggle[data-action="stop"] .icon-play, #toggle[data-action="play"] .icon-stop { display: none; }
+.controls button { margin-left: 16px; }
+.controls #toggle { min-width: 200px; }
+.controls .icon-button { min-width: 0; width: 92px; padding: 0; }
+.controls .icon-button:last-child { margin-left: 0; }
+.icon-button svg { margin: 0; }
+/* The remote's colour button that does the same */
+.controls button { position: relative; }
+.controls button::after { content: ""; position: absolute; right: 50%; bottom: 6px; width: 40px; height: 6px; margin-right: -20px; border-radius: 3px; }
+#toggle::after { background: #4a90e2; }
+#refresh::after { background: #f2c94c; }
+#night-open::after { background: #3fb950; }
+#settings-open::after { background: #e5484d; }
+
+/* Night mode: only the clock, the current programme and the next prayer */
+.night #screen { background: #000; cursor: none; }
+.night #screen > * { visibility: hidden; }
+.night #progress { opacity: 0; } /* schedule.js sets its visibility */
+.night #clock, .night #now-title, .night #prayers .next {
+  visibility: visible; position: fixed; right: 160px; left: 160px;
+  min-height: 0; margin: 0; text-align: center; font-weight: normal; color: #8c8573;
+}
+.night #clock { top: 250px; font-size: 200px; }
+.night #now-title { top: 560px; font-size: 60px; }
+.night #prayers .next { top: 780px; font-size: 44px; color: #6e6959; background: none; }
+.night #prayers .next svg { width: 52px; height: 52px; fill: #7d6a3a; }
+.night #prayers .next .time { color: #7d6a3a; }
+.night #prayers .next .countdown { font-size: 40px; }
+
+#settings {
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 2;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+}
+#settings[hidden] { display: none; }
+.window { width: 1440px; padding: 48px; border: 2px solid var(--line); border-radius: 24px; background: var(--background); }
+.window h2 { margin-bottom: 32px; font-size: 48px; color: var(--accent); }
+.window button { margin: 0; }
+.options { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.option { width: 100%; justify-content: space-between; }
+.duration { display: flex; align-items: center; justify-content: space-between; margin: 16px 8px 0; font-size: 32px; }
+.duration button { min-width: 0; width: 72px; height: 72px; padding: 0; line-height: 1; }
+.duration button:disabled { opacity: 0.35; cursor: default; }
+.duration .value { width: 64px; text-align: center; font-size: 44px; font-variant-numeric: tabular-nums; }
+#autoclose-badge { padding: 12px 28px; border-radius: 16px; background: var(--panel); font-size: 32px; font-variant-numeric: tabular-nums; }
+#autoclose-badge[hidden] { display: none; }
+.note { min-height: 48px; margin: 16px 8px 24px; font-size: 30px; color: var(--soft-text); font-variant-numeric: tabular-nums; }
+.switch { position: relative; width: 96px; height: 52px; border-radius: 26px; background: #8fa39c; }
+.switch::after { content: ""; position: absolute; top: 6px; right: 6px; width: 40px; height: 40px; border-radius: 50%; background: #fff; }
+[aria-checked="true"] .switch { background: #2f9e68; }
+[aria-checked="true"] .switch::after { right: 50px; }
+
+#city-open { margin-bottom: 24px; }
+#city-name { color: var(--accent); }
+#city-open:focus #city-name { color: var(--accent-dark); }
+#cities-list { display: grid; grid-template-columns: repeat(7, 1fr); gap: 16px; margin-bottom: 32px; }
+#cities-list button { min-width: 0; height: 96px; padding: 0 4px; font-size: 32px; }
+#cities-list [aria-checked="true"] { border-color: var(--accent); }
+
+.window h3 { margin: 0 8px 16px; font-size: 34px; color: var(--text); }
+#themes { display: grid; grid-template-columns: repeat(8, 1fr); gap: 16px; margin-bottom: 32px; }
+#themes button { min-width: 0; flex-direction: column; padding: 14px 8px; font-size: 28px; line-height: 1.4; }
+.swatch { width: 52px; height: 52px; margin-bottom: 8px; border: 4px solid var(--line); border-radius: 50%; }
+#themes [aria-checked="true"] .swatch { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent); }

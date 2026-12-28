@@ -1,0 +1,14 @@
+{
+  "id": "org.hassantv.app",
+  "version": "0.1.0",
+  "vendor": "Personal",
+  "type": "web",
+  "main": "index.html",
+  "title": "Hassan",
+  "icon": "app-icon-80.png",
+  "largeIcon": "app-icon-130.png",
+  "iconColor": "#03021c",
+  "bgColor": "#03021c",
+  "resolution": "1920x1080",
+  "requiredACG": []
+}
