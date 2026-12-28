@@ -44,7 +44,11 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14M12 4v11M7 10l5 5 5-5"/></svg>
         </button>
       </div>
-      <button id="pick" type="button" tabindex="-1">Add to a category</button>
+      <div id="hints">
+        <button id="move" type="button" tabindex="-1" hidden>Move</button>
+        <button id="pick" type="button" tabindex="-1">Add to a category</button>
+        <p id="move-help" hidden>Up and Down move the channel. OK saves, Back cancels.</p>
+      </div>
     </div>
   </main>
   <div id="banner" hidden><p id="banner-name" dir="auto"></p><p id="banner-status" role="status"></p></div>

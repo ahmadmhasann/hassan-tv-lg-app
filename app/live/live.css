@@ -68,12 +68,19 @@ li .icons .category-icon { width: 34px; height: 34px; margin: 0 0 0 14px; }
 li .group { display: none; flex: none; max-width: 380px; margin-left: 24px; font-size: 26px; color: #c9c8ea; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mixed li .group { display: block; }
 #empty { flex: 1; padding: 20px 24px; font-size: 34px; line-height: 1.5; color: #c9c8ea; }
-#pick {
-  position: absolute; right: 80px; bottom: 28px; padding: 6px 12px 6px 60px;
-  border: 0; background: none; font: inherit; font-size: 28px; color: #c9c8ea; cursor: pointer; outline: none;
+#hints { position: absolute; right: 80px; bottom: 28px; display: flex; font-size: 28px; color: #c9c8ea; }
+#hints button {
+  position: relative; margin-left: 32px; padding: 6px 12px 6px 60px;
+  border: 0; background: none; font: inherit; color: inherit; cursor: pointer; outline: none;
 }
-/* The remote's yellow button does the same */
-#pick::before { content: ""; position: absolute; left: 8px; top: 50%; width: 40px; height: 6px; margin-top: -3px; border-radius: 3px; background: #f2c94c; }
+#move-help { padding: 6px 12px; color: #f2c94c; }
+/* The remote's colour button that does the same */
+#hints button::before { content: ""; position: absolute; left: 8px; top: 50%; width: 40px; height: 6px; margin-top: -3px; border-radius: 3px; }
+#pick::before { background: #f2c94c; }
+#move::before { background: #4a90e2; }
+/* The channel being moved */
+.focused li.moving { border-color: #f2c94c; background: #5a4a12; }
+.focused li.moving::before { content: "\2195"; flex: none; width: 48px; font-size: 40px; color: #f2c94c; }
 
 #dialog { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); }
 /* Near the top, clear of the TV's keyboard */

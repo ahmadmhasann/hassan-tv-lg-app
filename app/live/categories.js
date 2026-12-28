@@ -90,6 +90,13 @@
     rename: function (category, name) { category.name = name; save(); },
     remove: function (category) { list.splice(list.indexOf(category), 1); save(); },
     has: function (category, channel) { return category.ids.indexOf(idOf(channel)) >= 0; },
+    // Saves a new order. Channels that are not in the playlist now keep their place.
+    reorder: function (category, channels) {
+      var ids = channels.map(idOf);
+      var known = new Set(ids);
+      category.ids = category.ids.map(function (id) { return known.has(id) ? ids.shift() : id; });
+      save();
+    },
     toggle: function (category, channel) {
       var at = category.ids.indexOf(idOf(channel));
       if (at >= 0) { category.ids.splice(at, 1); } else { category.ids.push(idOf(channel)); }

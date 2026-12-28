@@ -9,7 +9,7 @@
   var LAST_KEY = 'liveLastChannel';
   var KEY = {
     OK: 13, ESC: 27, LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40,
-    CH_UP: 33, CH_DOWN: 34, RED: 403, GREEN: 404, YELLOW: 405, STOP: 413, BACK: 461
+    CH_UP: 33, CH_DOWN: 34, RED: 403, GREEN: 404, YELLOW: 405, BLUE: 406, STOP: 413, BACK: 461
   };
   var STATUS = {
     connecting: 'Connecting…',
@@ -23,6 +23,7 @@
   var homeBtn = document.getElementById('home');
   var settingsBtn = document.getElementById('settings');
   var emptyEl = document.getElementById('empty');
+  var moveBtn = document.getElementById('move');
   var searchBtn = document.getElementById('search');
   var searchInput = document.getElementById('search-input');
   var titleEl = document.querySelector('h1');
@@ -38,6 +39,7 @@
   var groups = [];     // all groups shown: { key, name, category, channels }
   var playing = null;  // the channel chosen
   var queue = null;    // the group it was chosen from, for Up and Down
+  var moving = null;   // the channel being moved: { channel, group, before }
   var bannerTimer = null;
   var focus = 'channels'; // or 'groups', or one of HEADER or JUMPS
   var HEADER = ['search', 'settings', 'home'];
@@ -57,6 +59,7 @@
       row.addEventListener('click', function () {
         var index = list.top + i;
         if (index >= list.items.length) { return; }
+        if (moving) { moveTo(index); endMove(true); return; } // only channels get here
         if (!searchInput.hidden) { hideSearchBox(); }
         list.select(index);
         onClick();
@@ -74,6 +77,7 @@
           if (item) { fill(row, item); }
         }
         if (item && item === playing) { row.classList.add('playing'); }
+        if (item && moving && item === moving.channel) { row.classList.add('moving'); }
         if (foundGroups.indexOf(item) >= 0) { row.classList.add('found'); }
       });
     };
@@ -137,6 +141,7 @@
     channelList.set(channels, index || 0);
     channelList.el.hidden = !channels.length;
     emptyEl.hidden = channels.length > 0;
+    moveBtn.hidden = !group.category || channels.length < 2;
     emptyEl.textContent = group === searchGroup ? 'Nothing found.'
       : 'No channels here yet. Go to a channel in another group and press the yellow button.';
   }
@@ -254,6 +259,58 @@
     if (playing && (!queue || !queue.channels.length)) { queue = allGroup; }
     setFocus(focus);
   });
+
+  // ---- Moving a channel in one of the user's categories ----
+
+  function startMove() {
+    var group = groups[groupList.index];
+    if (moveBtn.hidden || browser.hidden || focus !== 'channels') { return; }
+    moving = { channel: channelList.items[channelList.index], group: group, before: group.channels.slice() };
+    showMoving();
+  }
+
+  function showMoving() {
+    document.getElementById('move-help').hidden = !moving;
+    document.getElementById('pick').hidden = Boolean(moving);
+    moveBtn.hidden = Boolean(moving);
+    channelList.render();
+  }
+
+  function moveTo(index) {
+    var channels = moving.group.channels;
+    index = Math.max(0, Math.min(index, channels.length - 1));
+    channels.splice(channels.indexOf(moving.channel), 1);
+    channels.splice(index, 0, moving.channel);
+    channelList.select(index);
+  }
+
+  function endMove(keep) {
+    var channels = moving.group.channels;
+    if (keep) {
+      window.Categories.reorder(moving.group.category, channels);
+    } else {
+      // The same array is used for changing channels, so put the old order back in it.
+      moving.before.forEach(function (channel, i) { channels[i] = channel; });
+      channelList.select(channels.indexOf(moving.channel));
+    }
+    moving = null;
+    showMoving();
+  }
+
+  function moveKey(e) {
+    switch (e.keyCode) {
+      case KEY.UP: moveTo(channelList.index - 1); break;
+      case KEY.DOWN: moveTo(channelList.index + 1); break;
+      case KEY.CH_UP: moveTo(channelList.index - ROWS); break;
+      case KEY.CH_DOWN: moveTo(channelList.index + ROWS); break;
+      case KEY.OK:
+      case KEY.BLUE: if (!e.repeat) { endMove(true); } break;
+      case KEY.ESC:
+      case KEY.BACK: if (!e.repeat) { endMove(false); } break;
+      default: return;
+    }
+    e.preventDefault();
+  }
 
   // ---- Search ----
 
@@ -407,12 +464,22 @@
 
   document.addEventListener('keydown', function (e) {
     if (e.keyCode === KEY.RED) { goHome(); return; }
+    if (moving) { moveKey(e); return; }
     if (e.keyCode === KEY.STOP) { stop(); return; }
     if (window.Dialogs.isOpen()) { window.Dialogs.onKey(e); return; }
     if (!searchInput.hidden) { searchKey(e); return; }
     if (e.keyCode === KEY.YELLOW) { pick(); return; }
+    if (e.keyCode === KEY.BLUE) { if (!e.repeat) { startMove(); } return; }
     if (e.keyCode === KEY.GREEN) { e.preventDefault(); openSearch(); return; }
     if (browser.hidden) { fullScreenKey(e); } else { browserKey(e); }
+  });
+  // While a channel is being moved, a click outside the channels cancels that.
+  document.addEventListener('click', function (e) {
+    if (moving && !channelList.el.contains(e.target)) { endMove(false); }
+  }, true);
+  moveBtn.addEventListener('click', function () {
+    setFocus('channels');
+    startMove();
   });
   homeBtn.addEventListener('click', goHome);
   settingsBtn.addEventListener('click', function () {
@@ -434,6 +501,7 @@
   document.getElementById('player').addEventListener('click', function () { showBrowser(true); });
   [groupList, channelList].forEach(function (list) {
     list.el.addEventListener('wheel', function (e) {
+      if (moving) { moveTo(channelList.index + (e.deltaY > 0 ? 1 : -1)); return; }
       setFocus(list === groupList ? 'groups' : 'channels');
       move(e.deltaY > 0 ? 1 : -1);
     });
