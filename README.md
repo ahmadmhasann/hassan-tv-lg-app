@@ -8,7 +8,7 @@ An LG webOS TV app with three modes on its home screen:
 | Live TV | Not built yet; the button shows "coming soon" |
 | Playlists | Not built yet; the button shows "coming soon" |
 
-On the remote, Left and Right move between the buttons and OK opens one. Back returns from a mode to the home screen.
+On the remote, Left and Right move between the buttons and OK opens one. In Quran, the home icon returns to the home screen; Back only closes the settings or night mode. On the home screen, Back leaves the app.
 
 ## Install on the TV
 
@@ -26,7 +26,7 @@ It connects to the TV, then packages, installs and opens the app. Node.js 20 or 
 google-chrome app/index.html
 ```
 
-The arrow keys and Enter act as the remote. The browser's Back button acts as the remote's Back.
+The arrow keys and Enter act as the remote.
 
 ## Project files
 
@@ -40,6 +40,6 @@ The arrow keys and Enter act as the remote. The browser's Back button acts as th
 
 ## Good to know
 
-- **Adding a mode:** make a page for it, then put its address in `data-page` on its button in `app/index.html`.
+- **Adding a mode:** make a page for it, then put its address in `data-page` on its button in `app/index.html`. Give the page a home button: the TV's own Back handling is off (`disableBackHistoryAPI`).
 - **Changing the version:** update it in `app/appinfo.json`, and in both `version` and the `install-tv` script in `package.json`.
 - **Quran fixes:** `app/quran/` is a copy, so changes in the original project do not arrive here by themselves.

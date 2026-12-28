@@ -1,10 +1,10 @@
-// The home screen: one button for each mode. The remote's Back button returns
-// here from a mode, because each mode is a page of its own.
+// The home screen: one button for each mode. Each mode is a page of its
+// own, with a button that returns here. The remote's Back button leaves the app.
 (function () {
   'use strict';
 
   var MESSAGE_MS = 3000;
-  var KEY = { LEFT: 37, RIGHT: 39 };
+  var KEY = { LEFT: 37, RIGHT: 39, BACK: 461 };
 
   var buttons = Array.prototype.slice.call(document.querySelectorAll('nav button'));
   var messageEl = document.getElementById('message');
@@ -30,6 +30,12 @@
   });
 
   document.addEventListener('keydown', function (e) {
+    // appinfo.json turns off the TV's own Back handling, so pass it on here.
+    if (e.keyCode === KEY.BACK) {
+      var tv = window.webOSSystem || window.PalmSystem;
+      if (tv && tv.platformBack && !e.repeat) { tv.platformBack(); }
+      return;
+    }
     if (e.keyCode !== KEY.LEFT && e.keyCode !== KEY.RIGHT) { return; }
     e.preventDefault();
     var index = buttons.indexOf(document.activeElement); // -1 if none has the focus

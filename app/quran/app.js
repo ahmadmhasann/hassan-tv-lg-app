@@ -27,7 +27,7 @@
     keyLoadPolicy: loadPolicy(15000),
     fragLoadPolicy: loadPolicy(20000)
   };
-  // The red and green keys are in settings.js and night.js.
+  // The green key is in night.js. The red key is not used.
   var KEY = { LEFT: 37, RIGHT: 39, PLAY: 415, PAUSE: 19, STOP: 413, YELLOW: 405, BLUE: 406 };
   var TEXT = {
     connecting: 'جارٍ الاتصال…',
@@ -183,6 +183,11 @@
 
   toggleBtn.addEventListener('click', toggle);
   refreshBtn.addEventListener('click', refresh);
+  // The only way back to the home screen: the remote's Back button just closes
+  // windows (settings.js) and night mode (night.js).
+  document.getElementById('home').addEventListener('click', function () {
+    location.replace('../index.html');
+  });
 
   // Magic Remote pointer: hovering moves the focus too.
   var buttons = [toggleBtn, refreshBtn].concat(

@@ -4,9 +4,8 @@
   'use strict';
 
   var GREEN = 404;
-  // Any of these leaves night mode: OK, Esc, the arrows, red and green. The
-  // remote's Back button does too, because night mode is a history entry.
-  var KEYS = [13, 27, 37, 38, 39, 40, 403, GREEN];
+  // Any of these leaves night mode: OK, Esc, the arrows, green and Back.
+  var KEYS = [13, 27, 37, 38, 39, 40, GREEN, 461];
   var openBtn = document.getElementById('night-open');
 
   function isOn() { return document.body.classList.contains('night'); }

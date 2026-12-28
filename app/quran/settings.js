@@ -6,7 +6,7 @@
   var THEME_KEY = 'theme'; // also read in index.html
   var CLIENT = 'org.hassantv.app.' + Date.now(); // new for every launch
   var POWER = 'luna://com.webos.service.tvpower/power/';
-  var KEY = { ESC: 27, LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40, RED: 403 };
+  var KEY = { ESC: 27, LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40, BACK: 461 };
   var TEXT = {
     on: 'تظهر شاشة التوقف بعد فترة من عدم استخدام جهاز التحكم.',
     off: 'تبقى شاشة التطبيق ظاهرة دائمًا.'
@@ -71,7 +71,7 @@
 
   function isOpen() { return !dialog.hidden; }
 
-  // Each window is a history entry, so the remote's Back button closes it.
+  // Each window is a history entry, so closing one returns to what was under it.
   function open() {
     if (isOpen()) { return; }
     history.pushState({ settings: true }, '');
@@ -144,13 +144,10 @@
 
   // While open, the arrows move inside the window only.
   document.addEventListener('keydown', function (e) {
-    if (e.keyCode === KEY.RED && !e.repeat && !document.body.classList.contains('night')) {
-      if (isOpen()) { history.back(); } else { open(); }
-      return;
-    }
     if (!isOpen()) { return; }
     switch (e.keyCode) {
-      case KEY.ESC: history.back(); break;
+      case KEY.ESC:
+      case KEY.BACK: if (!e.repeat) { history.back(); } break;
       case KEY.UP: moveFocus(-1, 0); break;
       case KEY.DOWN: moveFocus(1, 0); break;
       case KEY.RIGHT: moveFocus(0, -1); break;
