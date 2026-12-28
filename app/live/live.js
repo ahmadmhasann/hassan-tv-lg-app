@@ -6,6 +6,7 @@
   var BANNER_MS = 4000;
   var RETRY_MS = 10000;
   var TYPING_MS = 300;     // search when the typing pauses
+  var NUMBER_MS = 2000;    // go to the typed number when the typing pauses
   var LAST_KEY = 'liveLastChannel';
   var KEY = {
     OK: 13, ESC: 27, LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40,
@@ -48,7 +49,7 @@
   function goHome() { location.replace('../index.html'); }
 
   // A list that only has elements for the rows on the screen.
-  function List(id, fill, onClick) {
+  function List(id, fill, onClick, numbered) {
     var el = document.getElementById(id);
     var list = { el: el, items: [], index: 0, top: 0 };
     var rows = [];
@@ -74,7 +75,14 @@
         if (row.item !== item) {
           row.item = item;
           row.textContent = '';
-          if (item) { fill(row, item); }
+          if (item) {
+            if (numbered) { addText(row, 'number', ''); }
+            fill(row, item);
+          }
+        }
+        if (item && numbered) {
+          row.firstChild.textContent = list.top + i + 1;
+          row.firstChild.style.minWidth = String(list.items.length).length + 'ch'; // names line up
         }
         if (item && item === playing) { row.classList.add('playing'); }
         if (item && moving && item === moving.channel) { row.classList.add('moving'); }
@@ -132,7 +140,7 @@
     });
     row.appendChild(icons);
     addText(row, 'group', channel.group);
-  }, function () { setFocus('channels'); watch(); });
+  }, function () { setFocus('channels'); watch(); }, true);
 
   function showGroup(index) {
     var group = groups[groupList.index];
@@ -161,6 +169,8 @@
 
   function showBanner(state) {
     clearTimeout(bannerTimer);
+    var number = queue.channels.indexOf(playing) + 1;
+    document.getElementById('banner-number').textContent = number || '';
     bannerName.textContent = playing.name;
     bannerStatus.textContent = STATUS[state];
     banner.hidden = !browser.hidden;
@@ -200,9 +210,13 @@
 
   function zap(step) {
     var channels = queue.channels;
-    var index = (channels.indexOf(playing) + step + channels.length) % channels.length;
-    if (channelList.items === channels) { channelList.select(index); }
-    play(channels[index]);
+    playNumber((channels.indexOf(playing) + step + channels.length) % channels.length);
+  }
+
+  // Changes the channel in full screen, within the group being watched.
+  function playNumber(index) {
+    if (channelList.items === queue.channels) { channelList.select(index); }
+    play(queue.channels[index]);
   }
 
   function stop() {
@@ -211,6 +225,75 @@
     playing = null;
     document.body.classList.remove('has-channel');
     showBrowser(true);
+  }
+
+  // ---- Channel numbers ----
+
+  var typedEl = document.getElementById('typed');
+  var typed = '';
+  var typedTimer = null;
+
+  // The digit a key stands for, or -1.
+  function digitOf(keyCode) {
+    if (keyCode >= 48 && keyCode <= 57) { return keyCode - 48; }
+    return keyCode >= 96 && keyCode <= 105 ? keyCode - 96 : -1;
+  }
+
+  // The numbers are those in the list shown, or in full screen those of the
+  // group being watched.
+  function numberedChannels() { return browser.hidden ? queue.channels : channelList.items; }
+
+  function typeDigit(digit) {
+    var channels = numberedChannels();
+    if (!channels.length || (!typed && !digit)) { return; }
+    typed += digit;
+    var number = Number(typed);
+    var channel = channels[number - 1];
+    document.getElementById('typed-number').textContent = typed;
+    document.getElementById('typed-name').textContent = channel ? channel.name : 'The last number is ' + channels.length;
+    typedEl.hidden = false;
+    clearTimeout(typedTimer);
+    if (!channel) {
+      typed = '';
+      typedTimer = setTimeout(clearTyped, NUMBER_MS);
+    } else if (number * 10 > channels.length) {
+      goToTyped(); // no longer number is possible, so do not wait
+    } else {
+      typedTimer = setTimeout(goToTyped, NUMBER_MS);
+    }
+  }
+
+  function clearTyped() {
+    clearTimeout(typedTimer);
+    typed = '';
+    typedEl.hidden = true;
+  }
+
+  function goToTyped() {
+    var index = Number(typed) - 1;
+    clearTyped();
+    if (!browser.hidden) {
+      channelList.select(index);
+      setFocus('channels');
+    } else if (queue.channels[index] === playing && state !== 'failed') {
+      showBanner(state);
+    } else {
+      playNumber(index);
+    }
+  }
+
+  // Returns true if the key was part of typing a number.
+  function numberKey(e) {
+    var digit = digitOf(e.keyCode);
+    if (digit >= 0) {
+      if (!e.repeat && !lists.hidden) { typeDigit(digit); }
+      return true;
+    }
+    var typing = typed !== '';
+    var isBack = e.keyCode === KEY.BACK || e.keyCode === KEY.ESC;
+    if (typing && e.keyCode === KEY.OK) { goToTyped(); return true; }
+    clearTyped();
+    return typing && isBack;
   }
 
   // ---- Categories ----
@@ -468,13 +551,16 @@
     if (e.keyCode === KEY.STOP) { stop(); return; }
     if (window.Dialogs.isOpen()) { window.Dialogs.onKey(e); return; }
     if (!searchInput.hidden) { searchKey(e); return; }
+    if (numberKey(e)) { e.preventDefault(); return; }
     if (e.keyCode === KEY.YELLOW) { pick(); return; }
     if (e.keyCode === KEY.BLUE) { if (!e.repeat) { startMove(); } return; }
     if (e.keyCode === KEY.GREEN) { e.preventDefault(); openSearch(); return; }
     if (browser.hidden) { fullScreenKey(e); } else { browserKey(e); }
   });
-  // While a channel is being moved, a click outside the channels cancels that.
+  // A click ends typing a number. While a channel is being moved, a click outside
+  // the channels cancels that.
   document.addEventListener('click', function (e) {
+    clearTyped();
     if (moving && !channelList.el.contains(e.target)) { endMove(false); }
   }, true);
   moveBtn.addEventListener('click', function () {
