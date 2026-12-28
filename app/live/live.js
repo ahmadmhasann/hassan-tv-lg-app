@@ -25,6 +25,7 @@
   var settingsBtn = document.getElementById('settings');
   var emptyEl = document.getElementById('empty');
   var moveBtn = document.getElementById('move');
+  var pickBtn = document.getElementById('pick');
   var searchBtn = document.getElementById('search');
   var searchInput = document.getElementById('search-input');
   var titleEl = document.querySelector('h1');
@@ -34,6 +35,7 @@
 
   var allGroup = null;       // every channel
   var playlistGroups = [];   // the groups the playlist has
+  var groupByName = new Map(); // the same, by name
   var searchGroup = null;    // the channels the last search found, if any
   var foundGroups = [];      // and the groups it found
   var byId = new Map();      // Categories.idOf(channel) -> channel
@@ -100,6 +102,12 @@
       if (list.index >= list.top + ROWS) { list.top = list.index - ROWS + 1; }
       list.render();
     };
+    // Other items in the same place on the screen.
+    list.replace = function (items, index) {
+      list.items = items;
+      list.select(index);
+      list.redraw();
+    };
     list.set = function (items, index) {
       list.items = items;
       list.top = Math.max(0, Math.min(index - 3, items.length - ROWS));
@@ -118,6 +126,11 @@
 
   var groupList = new List('groups', function (row, group) {
     if (group.category) { row.appendChild(window.Categories.icon(group.category)); }
+    if (isStarred(group)) {
+      var star = window.Categories.icon({ icon: 'star' });
+      star.classList.add('filled');
+      row.appendChild(star);
+    }
     addText(row, 'name', group.name);
     addText(row, 'count', String(group.channels.length));
   }, function () { showGroup(); setFocus('groups'); });
@@ -149,7 +162,7 @@
     channelList.set(channels, index || 0);
     channelList.el.hidden = !channels.length;
     emptyEl.hidden = channels.length > 0;
-    moveBtn.hidden = !group.category || channels.length < 2;
+    showHints();
     emptyEl.textContent = group === searchGroup ? 'Nothing found.'
       : 'No channels here yet. Go to a channel in another group and press the yellow button.';
   }
@@ -163,6 +176,18 @@
     settingsBtn.classList.toggle('focused', name === 'settings');
     searchBtn.classList.toggle('focused', name === 'search');
     JUMPS.forEach(function (id) { document.getElementById(id).classList.toggle('focused', name === id); });
+    showHints();
+  }
+
+  // What the yellow and blue buttons do now.
+  function showHints() {
+    var group = groups[groupList.index];
+    if (!group) { return; } // no channels yet
+    var onGroup = focus === 'groups';
+    pickBtn.textContent = !onGroup ? 'Add to a category' : (isStarred(group) ? 'Remove the star' : 'Star this group');
+    pickBtn.hidden = Boolean(moving) || (onGroup && !isFromPlaylist(group));
+    moveBtn.hidden = Boolean(moving) || !group.category || group.channels.length < 2;
+    document.getElementById('move-help').hidden = !moving;
   }
 
   // ---- Full screen ----
@@ -299,14 +324,15 @@
   // ---- Categories ----
 
   // Puts a channel in the user's categories: the one playing in full screen, or
-  // the one selected in the list.
+  // the one selected in the list. On a group of the playlist, stars that instead.
   function pick() {
+    if (!browser.hidden && focus === 'groups') { starGroup(); return; }
     var channel = browser.hidden ? playing : channelList.items[channelList.index];
     if (channel && (browser.hidden || focus === 'channels')) { window.Dialogs.openPicker(channel); }
   }
 
   // What the last search found comes first. The user's categories come after
-  // "All channels", before the playlist's groups.
+  // "All channels", then the starred groups, then the playlist's other groups.
   function buildGroups() {
     var mine = window.Categories.all().map(function (category) {
       return {
@@ -314,7 +340,9 @@
         channels: category.ids.map(function (id) { return byId.get(id); }).filter(Boolean)
       };
     });
-    groups = [allGroup].concat(mine, playlistGroups);
+    var starred = window.Stars.all().map(function (name) { return groupByName.get(name); }).filter(Boolean);
+    var others = playlistGroups.filter(function (group) { return !isStarred(group); });
+    groups = [allGroup].concat(mine, starred, others);
     foundGroups = [];
     if (searchGroup) {
       var find = window.Search.find;
@@ -322,10 +350,38 @@
       var found = new Set(foundGroups);
       groups = [searchGroup].concat(foundGroups, groups.filter(function (group) { return !found.has(group); }));
     }
+    // The user's categories are new objects now.
+    if (queue && queue.category) { queue = groups[indexOfGroup(queue.key)] || null; }
   }
 
   function indexOfGroup(key) {
     return groups.findIndex(function (group) { return group.key === key; });
+  }
+
+  // ---- Starred groups ----
+
+  var noteTimer = null;
+
+  function isFromPlaylist(group) { return groupByName.get(group.name) === group; }
+
+  function isStarred(group) { return isFromPlaylist(group) && window.Stars.has(group.name); }
+
+  function starGroup() {
+    var index = groupList.index;
+    var group = groups[index];
+    if (!isFromPlaylist(group)) { return; }
+    window.Stars.toggle(group.name);
+    buildGroups();
+    // The group moves elsewhere. Stay here, on the one after it, so that several
+    // can be starred in a row.
+    var now = groups.indexOf(group);
+    groupList.replace(groups, now < index ? index + 1 : index);
+    showGroup();
+    var note = document.getElementById('star-note');
+    note.textContent = isStarred(group) ? group.name + ' is now after your categories.' : group.name + ' has no star now.';
+    note.hidden = false;
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(function () { note.hidden = true; }, BANNER_MS);
   }
 
   window.Dialogs.onClose(function (changed) {
@@ -338,7 +394,6 @@
     var at = groups[groupList.index].channels.indexOf(channel);
     showGroup(at < 0 ? channelIndex : at);
     channelList.redraw();
-    if (queue) { queue = groups[indexOfGroup(queue.key)]; }
     if (playing && (!queue || !queue.channels.length)) { queue = allGroup; }
     setFocus(focus);
   });
@@ -353,9 +408,7 @@
   }
 
   function showMoving() {
-    document.getElementById('move-help').hidden = !moving;
-    document.getElementById('pick').hidden = Boolean(moving);
-    moveBtn.hidden = Boolean(moving);
+    showHints();
     channelList.render();
   }
 
@@ -583,7 +636,7 @@
     clearTimeout(typingTimer);
     typingTimer = setTimeout(runSearch, TYPING_MS);
   });
-  document.getElementById('pick').addEventListener('click', pick);
+  pickBtn.addEventListener('click', pick);
   document.getElementById('player').addEventListener('click', function () { showBrowser(true); });
   [groupList, channelList].forEach(function (list) {
     list.el.addEventListener('wheel', function (e) {
@@ -604,7 +657,9 @@
     });
     allGroup = { key: 'all', name: 'All channels', channels: channels };
     byName.forEach(function (list, name) {
-      playlistGroups.push({ key: 'group:' + name, name: name, channels: list });
+      var group = { key: 'group:' + name, name: name, channels: list };
+      playlistGroups.push(group);
+      groupByName.set(name, group);
     });
     buildGroups();
     messageEl.textContent = '';

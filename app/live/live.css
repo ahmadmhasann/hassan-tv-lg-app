@@ -72,6 +72,8 @@ button.icon.focused, .focused li.selected { border-color: #fff; background: line
   flex: 1; height: 88px; margin-right: 40px; padding: 0 28px; border: 4px solid #19c8ff; border-radius: 20px;
   background: #0d0c38; color: #fff; font: inherit; font-size: 40px; outline: none;
 }
+/* A starred group of the playlist; the user's own categories have it empty */
+.category-icon.filled { fill: #f2c94c; }
 li .icons { flex: none; display: flex; }
 li .icons .category-icon { width: 34px; height: 34px; margin: 0 0 0 14px; }
 /* Lists that mix groups also show where each channel comes from */
@@ -83,6 +85,7 @@ li .group { display: none; flex: none; max-width: 380px; margin-left: 24px; font
   position: relative; margin-left: 32px; padding: 6px 12px 6px 60px;
   border: 0; background: none; font: inherit; color: inherit; cursor: pointer; outline: none;
 }
+#star-note { max-width: 1000px; padding: 6px 12px; color: #f2c94c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #move-help { padding: 6px 12px; color: #f2c94c; }
 /* The remote's colour button that does the same */
 #hints button::before { content: ""; position: absolute; left: 8px; top: 50%; width: 40px; height: 6px; margin-top: -3px; border-radius: 3px; }
