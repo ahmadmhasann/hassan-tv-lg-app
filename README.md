@@ -32,7 +32,7 @@ The TV keeps the channel list and downloads it again once a day, so only the fir
 
 The address is inside the packaged app in `dist/`, so do not share that file.
 
-Live TV opens the last channel watched. In the lists, Left and Right move between groups and channels, and OK plays. In full screen, Up and Down (or the channel buttons) change the channel, and OK or Back shows the lists again.
+Live TV opens the last channel watched. In the lists, Left and Right move between groups and channels, and OK plays. The buttons beside each list, one more press to the left or right, go to its start and end. In full screen, Up and Down (or the channel buttons) change the channel, and OK or Back shows the lists again.
 
 The green button or the search icon finds channels by name. The results stay at the top of the groups until the next search; an empty search removes them.
 

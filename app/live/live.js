@@ -38,8 +38,9 @@
   var playing = null;  // the channel chosen
   var queue = null;    // the group it was chosen from, for Up and Down
   var bannerTimer = null;
-  var focus = 'channels'; // or 'groups', or one of HEADER
+  var focus = 'channels'; // or 'groups', or one of HEADER or JUMPS
   var HEADER = ['search', 'settings', 'home'];
+  var JUMPS = ['groups-start', 'groups-end', 'channels-start', 'channels-end'];
 
   function goHome() { location.replace('../index.html'); }
 
@@ -133,6 +134,7 @@
     homeBtn.classList.toggle('focused', name === 'home');
     settingsBtn.classList.toggle('focused', name === 'settings');
     searchBtn.classList.toggle('focused', name === 'search');
+    JUMPS.forEach(function (id) { document.getElementById(id).classList.toggle('focused', name === id); });
   }
 
   // ---- Full screen ----
@@ -308,15 +310,47 @@
     e.preventDefault();
   }
 
+  // ---- The buttons beside each list: to its start and its end ----
+
+  function jump(id) {
+    var name = id.split('-')[0];
+    var list = name === 'groups' ? groupList : channelList;
+    list.select(id === name + '-start' ? 0 : list.items.length - 1);
+    if (list === groupList) { showGroup(); }
+    setFocus(name);
+  }
+
+  // At the start of a list, the button to its end is the useful one.
+  function focusJump(name) {
+    var list = name === 'groups' ? groupList : channelList;
+    setFocus(name + (list.index === 0 ? '-end' : '-start'));
+  }
+
+  function jumpKey(e) {
+    var name = focus.split('-')[0];
+    var back = name === 'groups' ? KEY.RIGHT : KEY.LEFT;
+    switch (e.keyCode) {
+      case KEY.UP: setFocus(focus === name + '-start' && !e.repeat ? 'home' : name + '-start'); break;
+      case KEY.DOWN: setFocus(name + '-end'); break;
+      case KEY.OK: if (!e.repeat) { jump(focus); } break;
+      case KEY.ESC:
+      case KEY.BACK: if (playing && !e.repeat) { showBrowser(false); } break;
+      case back: setFocus(name); break;
+      default: return;
+    }
+    e.preventDefault();
+  }
+
   function browserKey(e) {
     if (HEADER.indexOf(focus) >= 0) { headerKey(e); return; }
+    if (JUMPS.indexOf(focus) >= 0) { jumpKey(e); return; }
     switch (e.keyCode) {
       case KEY.UP: if (!move(-1) && !e.repeat) { setFocus('home'); } break;
       case KEY.DOWN: move(1); break;
       case KEY.CH_UP: move(-ROWS); break;
       case KEY.CH_DOWN: move(ROWS); break;
-      case KEY.LEFT: setFocus('groups'); break;
-      case KEY.RIGHT: setFocus('channels'); break;
+      case KEY.LEFT: if (focus === 'groups') { focusJump('groups'); } else { setFocus('groups'); } break;
+      case KEY.RIGHT: if (focus === 'channels') { focusJump('channels'); } else { setFocus('channels'); } break;
       case KEY.OK:
         if (e.repeat) { break; }
         if (focus === 'groups') { setFocus('channels'); } else { watch(); }
@@ -357,6 +391,12 @@
     window.Dialogs.openSettings();
   });
   searchBtn.addEventListener('click', openSearch);
+  JUMPS.forEach(function (id) {
+    document.getElementById(id).addEventListener('click', function () {
+      closeSearch();
+      jump(id);
+    });
+  });
   searchInput.addEventListener('input', function () {
     clearTimeout(typingTimer);
     typingTimer = setTimeout(runSearch, TYPING_MS);

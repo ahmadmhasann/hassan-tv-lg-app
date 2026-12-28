@@ -22,8 +22,16 @@ button.icon svg { width: 48px; height: 48px; fill: currentColor; }
 #message { font-size: 36px; line-height: 1.5; color: #c9c8ea; }
 #lists { display: flex; }
 ul { list-style: none; }
-#groups { width: 560px; margin-right: 40px; }
-#channels { flex: 1; min-width: 0; }
+#groups { width: 520px; margin: 0 32px 0 16px; }
+/* Beside each list: to its start and its end */
+.jumps { flex: none; display: flex; flex-direction: column; justify-content: space-between; width: 68px; height: 800px; }
+.jumps button {
+  display: flex; align-items: center; justify-content: center; width: 68px; height: 120px;
+  border: 4px solid #2b2a66; border-radius: 16px; background: #0d0c38; color: #fff; cursor: pointer; outline: none;
+}
+.jumps svg { width: 40px; height: 40px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.jumps button.focused { border-color: #fff; background: linear-gradient(120deg, #0077e6, #6a1fe0); }
+#channels { flex: 1; min-width: 0; margin-right: 16px; }
 li {
   display: flex; align-items: center; height: 80px; padding: 0 24px;
   border: 4px solid transparent; border-radius: 16px; font-size: 34px; cursor: pointer;

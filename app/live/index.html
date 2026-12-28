@@ -25,9 +25,25 @@
     </header>
     <p id="message" role="status"></p>
     <div id="lists" hidden>
+      <div class="jumps">
+        <button id="groups-start" type="button" tabindex="-1" aria-label="First category">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14M12 20V9M7 14l5-5 5 5"/></svg>
+        </button>
+        <button id="groups-end" type="button" tabindex="-1" aria-label="Last category">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14M12 4v11M7 10l5 5 5-5"/></svg>
+        </button>
+      </div>
       <ul id="groups"></ul>
       <ul id="channels"></ul>
       <p id="empty" hidden></p>
+      <div class="jumps">
+        <button id="channels-start" type="button" tabindex="-1" aria-label="First channel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14M12 20V9M7 14l5-5 5 5"/></svg>
+        </button>
+        <button id="channels-end" type="button" tabindex="-1" aria-label="Last channel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14M12 4v11M7 10l5 5 5-5"/></svg>
+        </button>
+      </div>
       <button id="pick" type="button" tabindex="-1">Add to a category</button>
     </div>
   </main>
