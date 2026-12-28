@@ -10,6 +10,7 @@
   var video = document.getElementById('player');
   var url = null;
   var hls = null;
+  var captions = false; // only hls.js can read the subtitles
   var tries = 0;
   var retryTimer = null;
   var lastTime = 0;
@@ -18,10 +19,13 @@
   var onState = function () {};
 
   // The TV's own player handles the most formats, so it goes first there. HLS
-  // can also use hls.js, because the TV's player hangs on some HLS streams.
+  // can also use hls.js, because the TV's player hangs on some HLS streams. With
+  // subtitles on, hls.js goes first.
+  function canUseHlsJs() { return /\.m3u8?([?#]|$)/i.test(url) && window.Hls.isSupported(); }
+
   function useHlsJs() {
-    if (!/\.m3u8?([?#]|$)/i.test(url) || !window.Hls.isSupported()) { return false; }
-    return window.PalmServiceBridge ? tries % 2 === 1 : true;
+    if (!canUseHlsJs()) { return false; }
+    return window.PalmServiceBridge ? (tries % 2 === 1) !== captions : true;
   }
 
   function unload() {
@@ -31,6 +35,11 @@
     video.pause();
     video.removeAttribute('src');
     video.load();
+    // Text tracks cannot be removed, and must not keep the last channel's subtitles.
+    Array.prototype.forEach.call(video.textTracks, function (track) {
+      track.mode = 'hidden';
+      while (track.cues && track.cues.length) { track.removeCue(track.cues[0]); }
+    });
   }
 
   function start() {
@@ -71,6 +80,12 @@
     start();
   }
 
+  // Turning them off keeps the player in use, so that the picture is not interrupted.
+  function useCaptions(on) {
+    captions = on;
+    if (on && url && !hls && canUseHlsJs()) { play(url); }
+  }
+
   function stop() {
     url = null;
     unload();
@@ -101,6 +116,7 @@
   window.Player = {
     play: play,
     stop: stop,
+    useCaptions: useCaptions,
     onState: function (listener) { onState = listener; }
   };
 }());

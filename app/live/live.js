@@ -205,6 +205,7 @@
   var state = 'connecting';
   window.Player.onState(function (newState) {
     state = newState;
+    window.Captions.onState(state);
     showBanner(state);
   });
 
@@ -606,7 +607,11 @@
     if (!searchInput.hidden) { searchKey(e); return; }
     if (numberKey(e)) { e.preventDefault(); return; }
     if (e.keyCode === KEY.YELLOW) { pick(); return; }
-    if (e.keyCode === KEY.BLUE) { if (!e.repeat) { startMove(); } return; }
+    if (e.keyCode === KEY.BLUE) {
+      if (e.repeat) { return; }
+      if (browser.hidden) { window.Captions.toggle(); } else { startMove(); }
+      return;
+    }
     if (e.keyCode === KEY.GREEN) { e.preventDefault(); openSearch(); return; }
     if (browser.hidden) { fullScreenKey(e); } else { browserKey(e); }
   });

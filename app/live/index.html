@@ -53,7 +53,9 @@
     </div>
   </main>
   <div id="typed" hidden><p id="typed-number"></p><p id="typed-name" dir="auto"></p></div>
-  <div id="banner" hidden><p id="banner-title"><span id="banner-number"></span><span id="banner-name" dir="auto"></span></p><p id="banner-status" role="status"></p></div>
+  <div id="banner" hidden><p id="banner-title"><span id="banner-number"></span><span id="banner-name" dir="auto"></span></p><p id="banner-status" role="status"></p><p id="banner-captions"></p></div>
+  <div id="captions"></div>
+  <p id="captions-note" role="status" hidden></p>
   <div id="dialog" hidden>
     <div class="window">
       <h2 id="dialog-title" dir="auto"></h2>
@@ -66,11 +68,12 @@
       <div class="row"><button id="dialog-close" type="button">Close</button></div>
     </div>
   </div>
-  <script src="../quran/lib/hls.light.min.js"></script>
+  <script src="lib/hls.min.js"></script>
   <!-- Not in git: see playlist.example.js -->
   <script src="playlist.local.js"></script>
   <script src="playlist.js"></script>
   <script src="player.js"></script>
+  <script src="captions.js"></script>
   <script src="search.js"></script>
   <script src="categories.js"></script>
   <script src="stars.js"></script>
