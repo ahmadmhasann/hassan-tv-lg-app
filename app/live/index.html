@@ -3,16 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=1920">
+  <meta name="referrer" content="no-referrer">
   <title>Live TV</title>
   <link rel="stylesheet" href="live.css">
 </head>
 <body>
-  <header>
-    <h1>Live TV</h1>
-    <button id="home" type="button" aria-label="Home">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
-    </button>
-  </header>
+  <video id="player" playsinline></video>
+  <main id="browser">
+    <header>
+      <h1>Live TV</h1>
+      <button id="home" type="button" tabindex="-1" aria-label="Home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      </button>
+    </header>
+    <p id="message" role="status"></p>
+    <div id="lists" hidden>
+      <ul id="groups"></ul>
+      <ul id="channels"></ul>
+    </div>
+  </main>
+  <div id="banner" hidden><p id="banner-name" dir="auto"></p><p id="banner-status" role="status"></p></div>
+  <script src="../quran/lib/hls.light.min.js"></script>
+  <!-- Not in git: see playlist.example.js -->
+  <script src="playlist.local.js"></script>
+  <script src="playlist.js"></script>
+  <script src="player.js"></script>
   <script src="live.js"></script>
 </body>
 </html>

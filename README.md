@@ -5,7 +5,7 @@ An LG webOS TV app with three modes on its home screen:
 | Mode | State |
 |---|---|
 | Quran | Working: the full Quran Radio app, in `app/quran/` |
-| Live TV | An empty screen for now, in `app/live/` |
+| Live TV | Plays the channels of an M3U playlist, in `app/live/` |
 | Playlists | Not built yet; the button shows "coming soon" |
 
 On the remote, Left and Right move between the buttons and OK opens one. The number buttons open the modes directly: 1 for Quran, 2 for Live TV, 3 for Playlists. The home icon, or the red button anywhere, returns to the home screen; in Quran, Back only closes the settings or night mode. On the home screen, Back leaves the app.
@@ -19,6 +19,20 @@ npm run setup-tv
 ```
 
 It connects to the TV, then packages, installs and opens the app. Node.js 20 or newer is needed.
+
+## Set the Live TV playlist
+
+The address is private, so it is kept out of git:
+
+1. Copy `app/live/playlist.example.js` to `app/live/playlist.local.js`.
+2. Paste the M3U playlist's address in the copy, between the quotes.
+3. Run `npm run setup-tv`.
+
+The TV keeps the channel list and downloads it again once a day, so only the first load is slow.
+
+The address is inside the packaged app in `dist/`, so do not share that file.
+
+In the lists, Left and Right move between groups and channels, and OK plays. In full screen, Up and Down (or the channel buttons) change the channel, and OK or Back shows the lists again.
 
 ## Test on a computer
 
@@ -34,7 +48,10 @@ The arrow keys and Enter act as the remote.
 |---|---|
 | `app/index.html`, `app/home.css`, `app/home.js` | The home screen |
 | `app/quran/` | The Quran mode, copied from the Quran Radio project |
-| `app/live/` | The Live TV mode, empty for now |
+| `app/live/live.js` | The Live TV lists, full screen and remote keys |
+| `app/live/playlist.js` | Downloads and reads the playlist |
+| `app/live/player.js` | Plays a channel and reconnects |
+| `app/live/playlist.local.js` | The private playlist address; not in git |
 | `app/appinfo.json` | App ID, name and version |
 | `service/` | The background service that keeps the Quran stream steady |
 | `scripts/setup-tv.js` | Connects to the TV and installs the app |
