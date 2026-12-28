@@ -75,7 +75,12 @@ async function withApp(use) {
   }
 }
 
-async function read(run) { return JSON.parse(await run('JSON.stringify(Object.assign({}, localStorage))')); }
+// Without what cloud.js remembers about the cloud copy: it is only right for now.
+async function read(run) {
+  const data = JSON.parse(await run('JSON.stringify(Object.assign({}, localStorage))'));
+  delete data.liveCloud;
+  return data;
+}
 
 function describe(data) {
   const categories = JSON.parse(data.liveCategories || '[]');
@@ -107,6 +112,7 @@ function open(file) {
   } catch (err) {
     throw new Error('This backup cannot be read: ' + file);
   }
+  delete backup.data.liveCloud;
   const strings = Object.values(backup.data).every((value) => typeof value === 'string');
   if (backup.app !== APP || !backup.data.liveCategories || !strings) { throw new Error('This is not a backup of the app: ' + file); }
   return backup;
@@ -124,9 +130,11 @@ async function restore(file) {
   await withApp(async (run) => {
     const before = await read(run);
     if (before.liveCategories) { console.log('What was on the TV is in ' + save(before, 'before-restore-')); }
-    // Then opens the home screen, so that no page still has the old data.
+    // Counts as a change made now, so that it also replaces the cloud copy. Then
+    // opens the home screen, so that no page still has the old data.
     await run('(function (data) {' +
       'Object.keys(data).forEach(function (key) { localStorage.setItem(key, data[key]); });' +
+      'localStorage.setItem("liveCloud", JSON.stringify({ changedAt: Date.now() }));' +
       'location.replace(location.pathname.replace(/(live|quran)\\/index\\.html$/, "index.html"));' +
       '}(' + JSON.stringify(chosen.data) + '))');
     await wait(1500);

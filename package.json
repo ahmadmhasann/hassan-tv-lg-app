@@ -1,13 +1,14 @@
 {
   "name": "hassan-tv",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "private": true,
   "scripts": {
     "setup-tv": "node scripts/setup-tv.js",
+    "setup-cloud": "node scripts/setup-cloud.js",
     "backup-tv": "node scripts/backup-tv.js",
     "restore-tv": "node scripts/backup-tv.js restore",
     "package": "ares-package --no-minify ./app ./service -o ./dist",
-    "install-tv": "ares-install --device tv ./dist/org.hassantv.app_0.17.0_all.ipk",
+    "install-tv": "ares-install --device tv ./dist/org.hassantv.app_0.18.0_all.ipk",
     "launch-tv": "ares-launch --device tv org.hassantv.app",
     "inspect-tv": "ares-inspect --device tv --app org.hassantv.app --open"
   },

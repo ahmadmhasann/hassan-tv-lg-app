@@ -29,6 +29,7 @@
   };
 
   var list = read(); // { name, icon, ids }
+  var onChange = function () {};
 
   function read() {
     try {
@@ -70,7 +71,12 @@
     return svg;
   }
 
-  function save() { localStorage.setItem(STORE_KEY, JSON.stringify(list)); }
+  function store() { localStorage.setItem(STORE_KEY, JSON.stringify(list)); }
+
+  function save() {
+    store();
+    onChange();
+  }
 
   // Names a channel without its address, which can hold the user's password.
   function idOf(channel) {
@@ -87,6 +93,8 @@
 
   window.Categories = {
     all: function () { return list; },
+    replace: function (newList) { list = newList; store(); }, // with the cloud copy
+    onChange: function (listener) { onChange = listener; },   // told when the user changes something
     idOf: idOf,
     icon: icon,
     problem: problem,

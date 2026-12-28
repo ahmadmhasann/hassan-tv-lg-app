@@ -22,5 +22,9 @@ dist/
 # Private playlist address (see app/live/playlist.example.js)
 *.local.js
 
+# Cloudflare's tool
+.wrangler/
+.dev.vars*
+
 # Copies of what the app keeps on the TV (npm run backup-tv)
 backups/

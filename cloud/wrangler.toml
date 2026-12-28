@@ -1,0 +1,9 @@
+# The Cloudflare Worker that keeps the categories. Set up by: npm run setup-cloud
+name = "hassan-tv-sync"
+main = "worker.js"
+compatibility_date = "2026-06-01"
+workers_dev = true
+
+# Wrangler creates this storage the first time.
+[[kv_namespaces]]
+binding = "SAVED"

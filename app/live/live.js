@@ -385,8 +385,9 @@
     noteTimer = setTimeout(function () { note.hidden = true; }, BANNER_MS);
   }
 
-  window.Dialogs.onClose(function (changed) {
-    if (!changed || !allGroup) { return; }
+  // Shows the categories as they are now, and stays on the same channel.
+  function refresh() {
+    if (!allGroup) { return; }
     var key = groups[groupList.index].key;
     var channel = channelList.items[channelList.index];
     var channelIndex = channelList.index;
@@ -397,7 +398,9 @@
     channelList.redraw();
     if (playing && (!queue || !queue.channels.length)) { queue = allGroup; }
     setFocus(focus);
-  });
+  }
+
+  window.Dialogs.onClose(function (changed) { if (changed) { refresh(); } });
 
   // ---- Moving a channel in one of the user's categories ----
 
@@ -682,6 +685,11 @@
     showGroup(channel ? groups[groupIndex].channels.indexOf(channel) : 0);
     setFocus('channels');
     if (channel && !window.Dialogs.isOpen()) { watch(); }
+    window.Cloud.start({
+      find: function (id) { return byId.get(id); },
+      isBusy: function () { return !!moving || window.Dialogs.isOpen() || !searchInput.hidden; },
+      refresh: refresh
+    });
   }
 
   function load() {

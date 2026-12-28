@@ -36,9 +36,21 @@ Live TV opens the last channel watched. In the lists, Left and Right move betwee
 
 The green button or the search icon finds channels and categories by name: the channels are on the right, and the categories move to the top of the left list. The results stay at the top of the groups until the next search; an empty search removes them.
 
-Your own categories come right after "All channels", each with an icon. A channel shows the icons of the categories it is in. There are eight to begin with: Favorites, Entertainment, News, Kids, Music, Quran, Global and Sports. The yellow button puts a channel in them, from the list or in full screen. In your own categories, the blue button moves the selected channel: Up and Down move it, OK saves and Back cancels. On one of the playlist's groups, the yellow button stars it: starred groups come right after your own categories. The settings icon is for adding, renaming and deleting them. They are kept on the TV.
+Your own categories come right after "All channels", each with an icon. A channel shows the icons of the categories it is in. There are eight to begin with: Favorites, Entertainment, News, Kids, Music, Quran, Global and Sports. The yellow button puts a channel in them, from the list or in full screen. In your own categories, the blue button moves the selected channel: Up and Down move it, OK saves and Back cancels. On one of the playlist's groups, the yellow button stars it: starred groups come right after your own categories. The settings icon is for adding, renaming and deleting them. They are kept on the TV, and in the cloud if you want.
 
 In full screen, the blue button turns subtitles on and off. They only show on channels that send them (captions in the video). With subtitles on, channels play through hls.js instead of the TV's own player, which does not give the app any subtitles.
+
+## Keep the categories in the cloud
+
+So that another app can use your categories, their channels and the starred groups, the TV can keep a copy of them in your own Cloudflare account. The free plan is enough. Run this once:
+
+```
+npm run setup-cloud
+```
+
+It opens Cloudflare's login page, puts the small program in `cloud/` online, makes a secret key and tests it. The address and the key go in `app/live/cloud.local.js`, which git ignores. Then run `npm run setup-tv`.
+
+The TV sends each change after a few seconds, and gets the changes of other apps when Live TV opens. If both changed, the newest change wins. The settings window tells if the cloud cannot be reached. The playlist's address is never sent. [cloud/README.md](cloud/README.md) tells how another app can use the copy. This needs Node.js 22.19 or newer.
 
 ## Back up the categories
 
@@ -49,7 +61,7 @@ npm run backup-tv
 npm run restore-tv
 ```
 
-The first saves a copy in `backups/`, which git ignores. The second puts the newest copy back, and first saves what is on the TV as `before-restore-…`. To put another copy back, add its name: `npm run restore-tv -- backups/FILE`. Both need Node.js 22 or newer.
+The first saves a copy in `backups/`, which git ignores. The second puts the newest copy back, and first saves what is on the TV as `before-restore-…`. What is put back also replaces the cloud copy, the next time Live TV opens. To put another copy back, add its name: `npm run restore-tv -- backups/FILE`. Both need Node.js 22 or newer.
 
 ## Test on a computer
 
@@ -70,6 +82,8 @@ The arrow keys and Enter act as the remote.
 | `app/live/search.js` | Finds channels and categories by name |
 | `app/live/categories.js` | The user's own categories |
 | `app/live/stars.js` | The playlist's groups that are starred |
+| `app/live/cloud.js` | Keeps the categories the same as the cloud copy |
+| `app/live/cloud.local.js` | The address and key of the cloud copy; not in git |
 | `app/live/dialogs.js` | The settings window, and choosing a channel's categories |
 | `app/live/player.js` | Plays a channel and reconnects |
 | `app/live/captions.js` | Shows the subtitles a channel sends |
@@ -78,6 +92,8 @@ The arrow keys and Enter act as the remote.
 | `app/appinfo.json` | App ID, name and version |
 | `service/` | The background service that keeps the Quran stream steady |
 | `scripts/backup-tv.js` | Saves what the app keeps on the TV, and puts it back |
+| `cloud/` | The Cloudflare Worker that keeps the cloud copy, and how to use it from another app |
+| `scripts/setup-cloud.js` | Puts the Worker online and makes its key |
 | `scripts/setup-tv.js` | Connects to the TV and installs the app |
 
 ## Good to know
