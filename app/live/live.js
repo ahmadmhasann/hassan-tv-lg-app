@@ -5,10 +5,11 @@
   var ROWS = 10;           // rows on the screen; a playlist can have thousands
   var BANNER_MS = 4000;
   var RETRY_MS = 10000;
+  var TYPING_MS = 300;     // search when the typing pauses
   var LAST_KEY = 'liveLastChannel';
   var KEY = {
     OK: 13, ESC: 27, LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40,
-    CH_UP: 33, CH_DOWN: 34, RED: 403, YELLOW: 405, STOP: 413, BACK: 461
+    CH_UP: 33, CH_DOWN: 34, RED: 403, GREEN: 404, YELLOW: 405, STOP: 413, BACK: 461
   };
   var STATUS = {
     connecting: 'Connecting…',
@@ -22,18 +23,23 @@
   var homeBtn = document.getElementById('home');
   var settingsBtn = document.getElementById('settings');
   var emptyEl = document.getElementById('empty');
+  var searchBtn = document.getElementById('search');
+  var searchInput = document.getElementById('search-input');
+  var titleEl = document.querySelector('h1');
   var banner = document.getElementById('banner');
   var bannerName = document.getElementById('banner-name');
   var bannerStatus = document.getElementById('banner-status');
 
   var allGroup = null;       // every channel
   var playlistGroups = [];   // the groups the playlist has
+  var searchGroup = null;    // the last search, if any
   var byId = new Map();      // Categories.idOf(channel) -> channel
   var groups = [];     // all groups shown: { key, name, mine, channels }
   var playing = null;  // the channel chosen
   var queue = null;    // the group it was chosen from, for Up and Down
   var bannerTimer = null;
-  var focus = 'channels'; // or 'groups', 'settings' or 'home'
+  var focus = 'channels'; // or 'groups', or one of HEADER
+  var HEADER = ['search', 'settings', 'home'];
 
   function goHome() { location.replace('../index.html'); }
 
@@ -47,7 +53,11 @@
     function addRow(i) {
       var row = document.createElement('li');
       row.addEventListener('click', function () {
-        if (list.top + i < list.items.length) { list.select(list.top + i); onClick(); }
+        var index = list.top + i;
+        if (index >= list.items.length) { return; }
+        if (!searchInput.hidden) { hideSearchBox(); }
+        list.select(index);
+        onClick();
       });
       el.appendChild(row);
       return row;
@@ -101,13 +111,18 @@
       row.appendChild(img);
     }
     addText(row, 'name', channel.name);
+    addText(row, 'group', channel.group);
   }, function () { setFocus('channels'); watch(); });
 
   function showGroup(index) {
-    var channels = groups[groupList.index].channels;
+    var group = groups[groupList.index];
+    var channels = group.channels;
+    channelList.el.classList.toggle('mixed', playlistGroups.indexOf(group) < 0);
     channelList.set(channels, index || 0);
     channelList.el.hidden = !channels.length;
     emptyEl.hidden = channels.length > 0;
+    emptyEl.textContent = group === searchGroup ? 'No channels found.'
+      : 'No channels here yet. Go to a channel in another group and press the yellow button.';
   }
 
   function setFocus(name) {
@@ -117,6 +132,7 @@
     channelList.el.classList.toggle('focused', name === 'channels');
     homeBtn.classList.toggle('focused', name === 'home');
     settingsBtn.classList.toggle('focused', name === 'settings');
+    searchBtn.classList.toggle('focused', name === 'search');
   }
 
   // ---- Full screen ----
@@ -184,7 +200,8 @@
     if (channel && (browser.hidden || focus === 'channels')) { window.Dialogs.openPicker(channel); }
   }
 
-  // The user's categories come after "All channels", before the playlist's groups.
+  // The last search comes first. The user's categories come after "All channels",
+  // before the playlist's groups.
   function buildGroups() {
     var mine = window.Categories.all().map(function (category) {
       return {
@@ -192,7 +209,7 @@
         channels: category.ids.map(function (id) { return byId.get(id); }).filter(Boolean)
       };
     });
-    groups = [allGroup].concat(mine, playlistGroups);
+    groups = (searchGroup ? [searchGroup] : []).concat(allGroup, mine, playlistGroups);
   }
 
   function indexOfGroup(key) {
@@ -213,6 +230,58 @@
     setFocus(focus);
   });
 
+  // ---- Search ----
+
+  var typingTimer = null;
+
+  // The results are a group of their own at the top of the list. They follow the
+  // typing, because the TV's keyboard leaves the first rows visible.
+  function openSearch() {
+    if (!allGroup || !searchInput.hidden) { return; }
+    if (browser.hidden) { showBrowser(true); }
+    titleEl.hidden = true;
+    searchInput.hidden = false;
+    setFocus('search');
+    searchInput.focus();
+    searchInput.select();
+  }
+
+  function runSearch() {
+    clearTimeout(typingTimer);
+    typingTimer = null;
+    var text = searchInput.value.trim();
+    if (text === (searchGroup ? searchGroup.text : '')) { return; }
+    searchGroup = text ? {
+      key: 'search', text: text, name: 'Search: ' + text, channels: window.Search.find(allGroup.channels, text)
+    } : null;
+    buildGroups();
+    groupList.set(groups, 0);
+    showGroup();
+  }
+
+  function closeSearch() {
+    if (searchInput.hidden) { return; }
+    runSearch();
+    hideSearchBox();
+    if (searchGroup) { // go to the results, even if another group was open
+      groupList.set(groups, 0);
+      showGroup();
+    }
+    setFocus('channels');
+  }
+
+  function hideSearchBox() {
+    searchInput.blur();
+    searchInput.hidden = true;
+    titleEl.hidden = false;
+  }
+
+  function searchKey(e) {
+    if ([KEY.OK, KEY.BACK, KEY.ESC, KEY.UP, KEY.DOWN, KEY.GREEN].indexOf(e.keyCode) < 0) { return; }
+    e.preventDefault();
+    if (!e.repeat) { closeSearch(); }
+  }
+
   // ---- Remote ----
 
   function move(step) {
@@ -225,12 +294,12 @@
 
   function headerKey(e) {
     switch (e.keyCode) {
-      case KEY.LEFT: setFocus('settings'); break;
-      case KEY.RIGHT: setFocus('home'); break;
+      case KEY.LEFT: setFocus(HEADER[Math.max(0, HEADER.indexOf(focus) - 1)]); break;
+      case KEY.RIGHT: setFocus(HEADER[Math.min(HEADER.length - 1, HEADER.indexOf(focus) + 1)]); break;
       case KEY.DOWN: if (!lists.hidden) { setFocus('channels'); } break;
       case KEY.OK:
         if (e.repeat) { break; }
-        if (focus === 'home') { goHome(); } else { window.Dialogs.openSettings(); }
+        if (focus === 'home') { goHome(); } else if (focus === 'search') { openSearch(); } else { window.Dialogs.openSettings(); }
         break;
       case KEY.ESC:
       case KEY.BACK: if (playing && !e.repeat) { showBrowser(false); } break;
@@ -240,7 +309,7 @@
   }
 
   function browserKey(e) {
-    if (focus === 'home' || focus === 'settings') { headerKey(e); return; }
+    if (HEADER.indexOf(focus) >= 0) { headerKey(e); return; }
     switch (e.keyCode) {
       case KEY.UP: if (!move(-1) && !e.repeat) { setFocus('home'); } break;
       case KEY.DOWN: move(1); break;
@@ -277,11 +346,21 @@
     if (e.keyCode === KEY.RED) { goHome(); return; }
     if (e.keyCode === KEY.STOP) { stop(); return; }
     if (window.Dialogs.isOpen()) { window.Dialogs.onKey(e); return; }
+    if (!searchInput.hidden) { searchKey(e); return; }
     if (e.keyCode === KEY.YELLOW) { pick(); return; }
+    if (e.keyCode === KEY.GREEN) { e.preventDefault(); openSearch(); return; }
     if (browser.hidden) { fullScreenKey(e); } else { browserKey(e); }
   });
   homeBtn.addEventListener('click', goHome);
-  settingsBtn.addEventListener('click', window.Dialogs.openSettings);
+  settingsBtn.addEventListener('click', function () {
+    closeSearch();
+    window.Dialogs.openSettings();
+  });
+  searchBtn.addEventListener('click', openSearch);
+  searchInput.addEventListener('input', function () {
+    clearTimeout(typingTimer);
+    typingTimer = setTimeout(runSearch, TYPING_MS);
+  });
   document.getElementById('pick').addEventListener('click', pick);
   document.getElementById('player').addEventListener('click', function () { showBrowser(true); });
   [groupList, channelList].forEach(function (list) {
@@ -311,10 +390,11 @@
     // Open the last channel watched, in the group it was chosen from.
     var last = JSON.parse(localStorage.getItem(LAST_KEY) || '{}');
     var channel = byId.get(last.id);
-    var groupIndex = Math.max(0, indexOfGroup(last.group));
-    if (channel && groups[groupIndex].channels.indexOf(channel) < 0) {
-      groupIndex = indexOfGroup('group:' + channel.group); // taken out of the category
+    var groupIndex = indexOfGroup(last.group);
+    if (channel && (groupIndex < 0 || groups[groupIndex].channels.indexOf(channel) < 0)) {
+      groupIndex = indexOfGroup('group:' + channel.group); // from a search, or taken out of the category
     }
+    groupIndex = Math.max(0, groupIndex);
     groupList.set(groups, groupIndex);
     showGroup(channel ? groups[groupIndex].channels.indexOf(channel) : 0);
     setFocus('channels');
