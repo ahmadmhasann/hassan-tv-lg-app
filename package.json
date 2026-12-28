@@ -1,11 +1,11 @@
 {
   "name": "hassan-tv",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "private": true,
   "scripts": {
     "setup-tv": "node scripts/setup-tv.js",
     "package": "ares-package --no-minify ./app ./service -o ./dist",
-    "install-tv": "ares-install --device tv ./dist/org.hassantv.app_0.13.0_all.ipk",
+    "install-tv": "ares-install --device tv ./dist/org.hassantv.app_0.14.0_all.ipk",
     "launch-tv": "ares-launch --device tv org.hassantv.app",
     "inspect-tv": "ares-inspect --device tv --app org.hassantv.app --open"
   },
