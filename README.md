@@ -32,7 +32,9 @@ The TV keeps the channel list and downloads it again once a day, so only the fir
 
 The address is inside the packaged app in `dist/`, so do not share that file.
 
-In the lists, Left and Right move between groups and channels, and OK plays. In full screen, Up and Down (or the channel buttons) change the channel, and OK or Back shows the lists again.
+Live TV opens the last channel watched. In the lists, Left and Right move between groups and channels, and OK plays. In full screen, Up and Down (or the channel buttons) change the channel, and OK or Back shows the lists again.
+
+Your own categories come right after "All channels", with a star. The yellow button puts a channel in them, from the list or in full screen. The settings icon is for adding, renaming and deleting them. They are kept on the TV.
 
 ## Test on a computer
 
@@ -50,6 +52,8 @@ The arrow keys and Enter act as the remote.
 | `app/quran/` | The Quran mode, copied from the Quran Radio project |
 | `app/live/live.js` | The Live TV lists, full screen and remote keys |
 | `app/live/playlist.js` | Downloads and reads the playlist |
+| `app/live/categories.js` | The user's own categories |
+| `app/live/dialogs.js` | The settings window, and choosing a channel's categories |
 | `app/live/player.js` | Plays a channel and reconnects |
 | `app/live/playlist.local.js` | The private playlist address; not in git |
 | `app/appinfo.json` | App ID, name and version |

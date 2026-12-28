@@ -8,7 +8,7 @@
   var LAST_KEY = 'liveLastChannel';
   var KEY = {
     OK: 13, ESC: 27, LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40,
-    CH_UP: 33, CH_DOWN: 34, RED: 403, STOP: 413, BACK: 461
+    CH_UP: 33, CH_DOWN: 34, RED: 403, YELLOW: 405, STOP: 413, BACK: 461
   };
   var STATUS = {
     connecting: 'Connecting…',
@@ -20,15 +20,20 @@
   var lists = document.getElementById('lists');
   var messageEl = document.getElementById('message');
   var homeBtn = document.getElementById('home');
+  var settingsBtn = document.getElementById('settings');
+  var emptyEl = document.getElementById('empty');
   var banner = document.getElementById('banner');
   var bannerName = document.getElementById('banner-name');
   var bannerStatus = document.getElementById('banner-status');
 
-  var groups = [];     // { name, channels }
+  var allGroup = null;       // every channel
+  var playlistGroups = [];   // the groups the playlist has
+  var byId = new Map();      // Categories.idOf(channel) -> channel
+  var groups = [];     // all groups shown: { key, name, mine, channels }
   var playing = null;  // the channel chosen
-  var queue = [];      // the group it was chosen from, for Up and Down
+  var queue = null;    // the group it was chosen from, for Up and Down
   var bannerTimer = null;
-  var focus = 'channels'; // or 'groups' or 'home'
+  var focus = 'channels'; // or 'groups', 'settings' or 'home'
 
   function goHome() { location.replace('../index.html'); }
 
@@ -82,7 +87,7 @@
   }
 
   var groupList = new List('groups', function (row, group) {
-    addText(row, 'name', group.name);
+    addText(row, group.mine ? 'name mine' : 'name', group.name);
     addText(row, 'count', String(group.channels.length));
   }, function () { showGroup(); setFocus('groups'); });
 
@@ -98,13 +103,20 @@
     addText(row, 'name', channel.name);
   }, function () { setFocus('channels'); watch(); });
 
-  function showGroup() { channelList.set(groups[groupList.index].channels, 0); }
+  function showGroup(index) {
+    var channels = groups[groupList.index].channels;
+    channelList.set(channels, index || 0);
+    channelList.el.hidden = !channels.length;
+    emptyEl.hidden = channels.length > 0;
+  }
 
   function setFocus(name) {
+    if (name === 'channels' && !channelList.items.length) { name = 'groups'; }
     focus = name;
     groupList.el.classList.toggle('focused', name === 'groups');
     channelList.el.classList.toggle('focused', name === 'channels');
     homeBtn.classList.toggle('focused', name === 'home');
+    settingsBtn.classList.toggle('focused', name === 'settings');
   }
 
   // ---- Full screen ----
@@ -126,7 +138,7 @@
   function play(channel) {
     playing = channel;
     document.body.classList.add('has-channel');
-    localStorage.setItem(LAST_KEY, JSON.stringify([channel.group, channel.name]));
+    localStorage.setItem(LAST_KEY, JSON.stringify({ group: queue.key, id: window.Categories.idOf(channel) }));
     window.Player.play(channel.url);
   }
 
@@ -143,15 +155,16 @@
   // OK on a channel. If it is already on, this only returns to full screen.
   function watch() {
     var channel = channelList.items[channelList.index];
-    queue = channelList.items;
+    queue = groups[groupList.index];
     browser.hidden = true;
     if (channel === playing && state !== 'failed') { showBrowser(false); } else { play(channel); }
   }
 
   function zap(step) {
-    var index = (queue.indexOf(playing) + step + queue.length) % queue.length;
-    if (channelList.items === queue) { channelList.select(index); }
-    play(queue[index]);
+    var channels = queue.channels;
+    var index = (channels.indexOf(playing) + step + channels.length) % channels.length;
+    if (channelList.items === channels) { channelList.select(index); }
+    play(channels[index]);
   }
 
   function stop() {
@@ -162,10 +175,47 @@
     showBrowser(true);
   }
 
+  // ---- Categories ----
+
+  // Puts a channel in the user's categories: the one playing in full screen, or
+  // the one selected in the list.
+  function pick() {
+    var channel = browser.hidden ? playing : channelList.items[channelList.index];
+    if (channel && (browser.hidden || focus === 'channels')) { window.Dialogs.openPicker(channel); }
+  }
+
+  // The user's categories come after "All channels", before the playlist's groups.
+  function buildGroups() {
+    var mine = window.Categories.all().map(function (category) {
+      return {
+        key: 'mine:' + category.name, name: category.name, mine: true,
+        channels: category.ids.map(function (id) { return byId.get(id); }).filter(Boolean)
+      };
+    });
+    groups = [allGroup].concat(mine, playlistGroups);
+  }
+
+  function indexOfGroup(key) {
+    return groups.findIndex(function (group) { return group.key === key; });
+  }
+
+  window.Dialogs.onClose(function (changed) {
+    if (!changed || !allGroup) { return; }
+    var key = groups[groupList.index].key;
+    var channel = channelList.items[channelList.index];
+    var channelIndex = channelList.index;
+    buildGroups();
+    groupList.set(groups, Math.max(0, indexOfGroup(key)));
+    var at = groups[groupList.index].channels.indexOf(channel);
+    showGroup(at < 0 ? channelIndex : at);
+    if (queue) { queue = groups[indexOfGroup(queue.key)]; }
+    if (playing && (!queue || !queue.channels.length)) { queue = allGroup; }
+    setFocus(focus);
+  });
+
   // ---- Remote ----
 
   function move(step) {
-    if (focus === 'home') { if (step > 0) { setFocus('channels'); } return; }
     var list = focus === 'groups' ? groupList : channelList;
     var before = list.index;
     list.select(before + step);
@@ -173,17 +223,34 @@
     return list.index !== before;
   }
 
+  function headerKey(e) {
+    switch (e.keyCode) {
+      case KEY.LEFT: setFocus('settings'); break;
+      case KEY.RIGHT: setFocus('home'); break;
+      case KEY.DOWN: if (!lists.hidden) { setFocus('channels'); } break;
+      case KEY.OK:
+        if (e.repeat) { break; }
+        if (focus === 'home') { goHome(); } else { window.Dialogs.openSettings(); }
+        break;
+      case KEY.ESC:
+      case KEY.BACK: if (playing && !e.repeat) { showBrowser(false); } break;
+      default: return;
+    }
+    e.preventDefault();
+  }
+
   function browserKey(e) {
+    if (focus === 'home' || focus === 'settings') { headerKey(e); return; }
     switch (e.keyCode) {
       case KEY.UP: if (!move(-1) && !e.repeat) { setFocus('home'); } break;
       case KEY.DOWN: move(1); break;
       case KEY.CH_UP: move(-ROWS); break;
       case KEY.CH_DOWN: move(ROWS); break;
-      case KEY.LEFT: setFocus(focus === 'home' ? 'channels' : 'groups'); break;
-      case KEY.RIGHT: setFocus(focus === 'groups' ? 'channels' : focus); break;
+      case KEY.LEFT: setFocus('groups'); break;
+      case KEY.RIGHT: setFocus('channels'); break;
       case KEY.OK:
         if (e.repeat) { break; }
-        if (focus === 'home') { goHome(); } else if (focus === 'groups') { setFocus('channels'); } else { watch(); }
+        if (focus === 'groups') { setFocus('channels'); } else { watch(); }
         break;
       case KEY.ESC:
       case KEY.BACK: if (playing && !e.repeat) { showBrowser(false); } break;
@@ -209,13 +276,13 @@
   document.addEventListener('keydown', function (e) {
     if (e.keyCode === KEY.RED) { goHome(); return; }
     if (e.keyCode === KEY.STOP) { stop(); return; }
-    if (lists.hidden) { // no channels yet: only the home icon works
-      if (e.keyCode === KEY.OK && !e.repeat) { goHome(); }
-      return;
-    }
+    if (window.Dialogs.isOpen()) { window.Dialogs.onKey(e); return; }
+    if (e.keyCode === KEY.YELLOW) { pick(); return; }
     if (browser.hidden) { fullScreenKey(e); } else { browserKey(e); }
   });
   homeBtn.addEventListener('click', goHome);
+  settingsBtn.addEventListener('click', window.Dialogs.openSettings);
+  document.getElementById('pick').addEventListener('click', pick);
   document.getElementById('player').addEventListener('click', function () { showBrowser(true); });
   [groupList, channelList].forEach(function (list) {
     list.el.addEventListener('wheel', function (e) {
@@ -229,21 +296,29 @@
   function show(channels) {
     var byName = new Map();
     channels.forEach(function (channel) {
+      byId.set(window.Categories.idOf(channel), channel);
       if (!byName.has(channel.group)) { byName.set(channel.group, []); }
       byName.get(channel.group).push(channel);
     });
-    groups = [{ name: 'All channels', channels: channels }];
-    byName.forEach(function (list, name) { groups.push({ name: name, channels: list }); });
-
-    // Start at the last channel watched.
-    var last = JSON.parse(localStorage.getItem(LAST_KEY) || '[]');
-    var groupIndex = Math.max(0, groups.findIndex(function (g, i) { return i && g.name === last[0]; }));
-    var channelIndex = groups[groupIndex].channels.findIndex(function (c) { return c.name === last[1]; });
+    allGroup = { key: 'all', name: 'All channels', channels: channels };
+    byName.forEach(function (list, name) {
+      playlistGroups.push({ key: 'group:' + name, name: name, channels: list });
+    });
+    buildGroups();
     messageEl.textContent = '';
     lists.hidden = false;
+
+    // Open the last channel watched, in the group it was chosen from.
+    var last = JSON.parse(localStorage.getItem(LAST_KEY) || '{}');
+    var channel = byId.get(last.id);
+    var groupIndex = Math.max(0, indexOfGroup(last.group));
+    if (channel && groups[groupIndex].channels.indexOf(channel) < 0) {
+      groupIndex = indexOfGroup('group:' + channel.group); // taken out of the category
+    }
     groupList.set(groups, groupIndex);
-    channelList.set(groups[groupIndex].channels, Math.max(0, channelIndex));
+    showGroup(channel ? groups[groupIndex].channels.indexOf(channel) : 0);
     setFocus('channels');
+    if (channel && !window.Dialogs.isOpen()) { watch(); }
   }
 
   function load() {
