@@ -38,6 +38,17 @@ The green button or the search icon finds channels and categories by name: the c
 
 Your own categories come right after "All channels", each with an icon. A channel shows the icons of the categories it is in. There are eight to begin with: Favorites, Entertainment, News, Kids, Music, Quran, Global and Sports. The yellow button puts a channel in them, from the list or in full screen. In your own categories, the blue button moves the selected channel: Up and Down move it, OK saves and Back cancels. On one of the playlist's groups, the yellow button stars it: starred groups come right after your own categories. The settings icon is for adding, renaming and deleting them. They are kept on the TV.
 
+## Back up the categories
+
+Your categories, starred groups and settings are only on the TV, and are lost if the app is removed. With the TV on:
+
+```
+npm run backup-tv
+npm run restore-tv
+```
+
+The first saves a copy in `backups/`, which git ignores. The second puts the newest copy back, and first saves what is on the TV as `before-restore-…`. To put another copy back, add its name: `npm run restore-tv -- backups/FILE`. Both need Node.js 22 or newer.
+
 ## Test on a computer
 
 ```
@@ -62,6 +73,7 @@ The arrow keys and Enter act as the remote.
 | `app/live/playlist.local.js` | The private playlist address; not in git |
 | `app/appinfo.json` | App ID, name and version |
 | `service/` | The background service that keeps the Quran stream steady |
+| `scripts/backup-tv.js` | Saves what the app keeps on the TV, and puts it back |
 | `scripts/setup-tv.js` | Connects to the TV and installs the app |
 
 ## Good to know
