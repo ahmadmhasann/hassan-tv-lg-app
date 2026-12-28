@@ -3,16 +3,67 @@
   'use strict';
 
   var STORE_KEY = 'liveCategories';
-  var FIRST = ['Favorites', 'Entertainment', 'News', 'Kids'];
+  var VERSION_KEY = 'liveCategoriesVersion';
+  var VERSION = 2; // 2 added icons, Music and Quran
+  var FIRST = [
+    { name: 'Favorites', icon: 'heart' },
+    { name: 'Entertainment', icon: 'film' },
+    { name: 'News', icon: 'paper' },
+    { name: 'Kids', icon: 'smile' },
+    { name: 'Music', icon: 'note' },
+    { name: 'Quran', icon: 'book' }
+  ];
+  var ADDED_IN_2 = ['Music', 'Quran'];
+  // Drawn as lines on a 24 x 24 square. Categories the user adds get the star.
+  var ICONS = {
+    heart: 'M12 20C5 15 3 12 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.5C21 12 19 15 12 20z',
+    film: 'M3 5h18v14H3zM7.5 5v14M16.5 5v14M3 9.7h4.5M3 14.3h4.5M16.5 9.7H21M16.5 14.3H21',
+    paper: 'M3 5h14v14H5a2 2 0 0 1-2-2zM17 9h4v8a2 2 0 0 1-4 0M6.5 9h7M6.5 12.5h7M6.5 16h4',
+    smile: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8.5 9.5v.5M15.5 9.5v.5M8 14c2 3 6 3 8 0',
+    note: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
+    book: 'M12 6.5C10 5 7 4.5 3 4.5v14c4 0 7 .5 9 2 2-1.5 5-2 9-2v-14c-4 0-7 .5-9 2zM12 6.5v14',
+    star: 'M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z'
+  };
 
-  var list = read(); // { name, ids }
+  var list = read(); // { name, icon, ids }
 
   function read() {
     try {
       var saved = JSON.parse(localStorage.getItem(STORE_KEY));
-      if (Array.isArray(saved)) { return saved; }
+      if (Array.isArray(saved)) { return update(saved); }
     } catch (err) { /* damaged: start again */ }
-    return FIRST.map(function (name) { return { name: name, ids: [] }; });
+    localStorage.setItem(VERSION_KEY, String(VERSION));
+    return FIRST.map(create);
+  }
+
+  function create(first) { return { name: first.name, icon: first.icon, ids: [] }; }
+
+  // Brings a list saved by an older version up to date, once: what the user
+  // deletes afterwards stays deleted.
+  function update(saved) {
+    if (Number(localStorage.getItem(VERSION_KEY)) >= VERSION) { return saved; }
+    FIRST.forEach(function (first) {
+      var same = saved.filter(function (c) { return c.name.toLowerCase() === first.name.toLowerCase(); })[0];
+      if (same) {
+        same.icon = first.icon;
+      } else if (ADDED_IN_2.indexOf(first.name) >= 0) {
+        saved.push(create(first));
+      }
+    });
+    localStorage.setItem(STORE_KEY, JSON.stringify(saved));
+    localStorage.setItem(VERSION_KEY, String(VERSION));
+    return saved;
+  }
+
+  function icon(category) {
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    svg.setAttribute('class', 'category-icon');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    path.setAttribute('d', ICONS[category.icon] || ICONS.star);
+    svg.appendChild(path);
+    return svg;
   }
 
   function save() { localStorage.setItem(STORE_KEY, JSON.stringify(list)); }
@@ -33,6 +84,7 @@
   window.Categories = {
     all: function () { return list; },
     idOf: idOf,
+    icon: icon,
     problem: problem,
     add: function (name) { list.push({ name: name, ids: [] }); save(); },
     rename: function (category, name) { category.name = name; save(); },

@@ -34,7 +34,7 @@
   var playlistGroups = [];   // the groups the playlist has
   var searchGroup = null;    // the last search, if any
   var byId = new Map();      // Categories.idOf(channel) -> channel
-  var groups = [];     // all groups shown: { key, name, mine, channels }
+  var groups = [];     // all groups shown: { key, name, category, channels }
   var playing = null;  // the channel chosen
   var queue = null;    // the group it was chosen from, for Up and Down
   var bannerTimer = null;
@@ -98,7 +98,8 @@
   }
 
   var groupList = new List('groups', function (row, group) {
-    addText(row, group.mine ? 'name mine' : 'name', group.name);
+    if (group.category) { row.appendChild(window.Categories.icon(group.category)); }
+    addText(row, 'name', group.name);
     addText(row, 'count', String(group.channels.length));
   }, function () { showGroup(); setFocus('groups'); });
 
@@ -207,7 +208,7 @@
   function buildGroups() {
     var mine = window.Categories.all().map(function (category) {
       return {
-        key: 'mine:' + category.name, name: category.name, mine: true,
+        key: 'mine:' + category.name, name: category.name, category: category,
         channels: category.ids.map(function (id) { return byId.get(id); }).filter(Boolean)
       };
     });

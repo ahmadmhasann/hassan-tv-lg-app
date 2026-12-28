@@ -63,6 +63,7 @@
       name.className = 'name';
       name.dir = 'auto';
       name.textContent = category.name;
+      row.appendChild(window.Categories.icon(category));
       row.appendChild(name);
       var count = document.createElement('span');
       count.className = 'count';
@@ -117,13 +118,17 @@
     addBtn.hidden = true;
     rowsEl.textContent = '';
     window.Categories.all().forEach(function (category) {
-      var btn = button(addRow(), category.name, function () {
+      var btn = button(addRow(), '', function () {
         window.Categories.toggle(category, channel);
         changed = true;
         render();
       });
       btn.className = 'choice';
-      btn.dir = 'auto';
+      var name = document.createElement('span');
+      name.dir = 'auto';
+      name.textContent = category.name;
+      btn.appendChild(window.Categories.icon(category));
+      btn.appendChild(name);
       btn.setAttribute('role', 'checkbox');
       function render() { btn.setAttribute('aria-checked', String(window.Categories.has(category, channel))); }
       render();
