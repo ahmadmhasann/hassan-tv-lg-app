@@ -4,7 +4,7 @@
 
   var STORE_KEY = 'liveCategories';
   var VERSION_KEY = 'liveCategoriesVersion';
-  var VERSION = 3; // raise it when adding to FIRST, and give the new one that number
+  var VERSION = 4; // raise it when adding to FIRST, and give the new one that number
   var FIRST = [
     { name: 'Favorites', icon: 'heart' },
     { name: 'Entertainment', icon: 'film' },
@@ -12,7 +12,8 @@
     { name: 'Kids', icon: 'smile' },
     { name: 'Music', icon: 'note', since: 2 },
     { name: 'Quran', icon: 'book', since: 2 },
-    { name: 'Global', icon: 'globe', since: 3 }
+    { name: 'Global', icon: 'globe', since: 3 },
+    { name: 'Sports', icon: 'ball', since: 4 }
   ];
   // Drawn as lines on a 24 x 24 square. Categories the user adds get the star.
   var ICONS = {
@@ -23,6 +24,7 @@
     note: 'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
     book: 'M12 6.5C10 5 7 4.5 3 4.5v14c4 0 7 .5 9 2 2-1.5 5-2 9-2v-14c-4 0-7 .5-9 2zM12 6.5v14',
     globe: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18',
+    ball: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8l3.8 2.8-1.4 4.4H9.6l-1.4-4.4zM12 8V3M15.8 10.8l4.8-1.6M14.4 15.2l3 4M9.6 15.2l-3 4M8.2 10.8L3.4 9.2',
     star: 'M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z'
   };
 
