@@ -100,4 +100,5 @@ The arrow keys and Enter act as the remote.
 
 - **Adding a mode:** make a page for it, then put its address in `data-page` on its button in `app/index.html`. Give the page a home button, and make the red button go home too: the TV's own Back handling is off (`disableBackHistoryAPI`).
 - **Changing the version:** update it in `app/appinfo.json`, and in both `version` and the `install-tv` script in `package.json`.
+- **Changing the app icon:** give the new files new names, and put them in `app/appinfo.json`. The TV's menu keeps showing the old picture if the names stay the same.
 - **Quran fixes:** `app/quran/` is a copy, so changes in the original project do not arrive here by themselves.
