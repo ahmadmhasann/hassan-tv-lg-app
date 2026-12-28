@@ -22,6 +22,9 @@ h1 { min-width: 0; margin-right: 40px; white-space: nowrap; overflow: hidden; te
 .window label input { display: block; margin-top: 8px; border-color: #2b2a66; }
 .window label input:focus { border-color: #19c8ff; }
 
+/* The remote's yellow button does the same */
+#star::before { background: #f2c94c; }
+
 /* ---- Playing ---- */
 #audio {
   position: fixed; top: 0; left: 0; width: 100%; height: 100%; padding: 150px 160px 0; text-align: center;

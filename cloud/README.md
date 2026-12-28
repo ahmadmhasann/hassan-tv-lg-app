@@ -44,13 +44,14 @@ Errors are `{ "error": "…" }`: 401 for a wrong key, 400 for a document that is
   "format": 1,
   "savedAt": 1798500000000,
   "playlists": [
-    { "id": "quranicaudio", "name": "Quranic Audio", "url": "https://example.com/list.m3u8" }
+    { "id": "quranicaudio", "name": "Quranic Audio", "url": "https://example.com/list.m3u8", "starredGroups": ["A group"] }
   ]
 }
 ```
 
 - `id`: any text that no other playlist has. Keep it when the name or the address changes.
 - `url`: the address of an M3U playlist, in full. It can hold a login, so do not show it.
+- `starredGroups`: the names of the groups that come first, in this order. It can be missing. Keep it when changing something else.
 
 ## Keeping an app in step
 

@@ -1,6 +1,7 @@
 // Playlists: choosing one, its groups and items, and playing them. An item is a
 // live channel, a video or a recording. Back goes from playing to the lists, then
-// to the playlists, then to the home screen; what plays goes on until then.
+// to the playlists. The red button goes to the home screen; what plays goes on
+// until then.
 (function () {
   'use strict';
 
@@ -11,7 +12,7 @@
   var SKIP_SECONDS = 10;
   var LAST_KEY = 'playlistsLast';
   var KEY = {
-    OK: 13, ESC: 27, LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40, CH_UP: 33, CH_DOWN: 34, RED: 403, GREEN: 404,
+    OK: 13, ESC: 27, LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40, CH_UP: 33, CH_DOWN: 34, RED: 403, GREEN: 404, YELLOW: 405,
     PLAY: 415, PAUSE: 19, STOP: 413, REWIND: 412, FORWARD: 417, BACK: 461
   };
   var STATUS = {
@@ -34,7 +35,7 @@
   var audioEl = $('audio');
 
   var opened = null;      // the playlist whose lists are shown or being loaded
-  var allGroups = [];     // of that playlist: { name, channels }, "All" first
+  var allGroups = [];     // of that playlist: { name, channels }, "All" first, in the playlist's order
   var groups = [];        // as shown: what a search found comes first
   var found = [];         // the groups that a search found
   var playing = null;     // the item chosen
@@ -69,6 +70,7 @@
     decorate: decorate,
     onClick: onRow(function () { showGroup(); setFocus('groups'); }),
     fill: function (row, group) {
+      if (isStarred(group)) { row.appendChild(starIcon()); }
       window.List.addText(row, 'name', group.name);
       window.List.addText(row, 'count', String(group.channels.length));
     }
@@ -92,12 +94,85 @@
     itemList.set(group.channels, index || 0);
     itemList.el.hidden = !group.channels.length;
     $('empty').hidden = group.channels.length > 0;
+    showHint();
   }
 
   function setFocus(name) {
     if (name === 'channels' && !itemList.items.length) { name = 'groups'; }
     focus = name;
     ['groups', 'channels'].concat(HEADER, JUMPS).forEach(function (id) { $(id).classList.toggle('focused', id === name); });
+  }
+
+  // ---- Starred groups ----
+
+  var noteTimer = null;
+
+  function starIcon() {
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    var path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    svg.setAttribute('class', 'category-icon filled');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    path.setAttribute('d', 'M12 3l2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z');
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function isStarred(group) { return !group.mixed && window.Saved.starsOf(opened.id).indexOf(group.name) >= 0; }
+
+  // "All", then the starred groups, then the others.
+  function inOrder() {
+    var starred = window.Saved.starsOf(opened.id).map(function (name) {
+      return allGroups.filter(function (group) { return !group.mixed && group.name === name; })[0];
+    }).filter(Boolean);
+    var rest = allGroups.filter(function (group) { return starred.indexOf(group) < 0; });
+    return rest[0] && rest[0].mixed ? [rest[0]].concat(starred, rest.slice(1)) : starred.concat(rest);
+  }
+
+  // What a search found stays first.
+  function arrange() {
+    var searched = groups[0] && groups[0].search ? [groups[0]].concat(found) : [];
+    groups = searched.concat(inOrder().filter(function (group) { return found.indexOf(group) < 0; }));
+  }
+
+  function showHint() {
+    var group = groups[groupList.index];
+    $('star').hidden = group.mixed;
+    $('star').textContent = isStarred(group) ? 'Remove the star' : 'Star this group';
+  }
+
+  function starGroup() {
+    var index = groupList.index;
+    var group = groups[index];
+    if (group.mixed) { return; }
+    var itemIndex = itemList.index;
+    window.Saved.toggleStar(opened.id, group.name);
+    arrange();
+    var now = groups.indexOf(group);
+    if (focus === 'channels') { // stay in the group
+      groupList.replace(groups, now);
+      showGroup(itemIndex);
+    } else {
+      // The group moves elsewhere. Stay here, on the one after it, so that several
+      // can be starred in a row.
+      groupList.replace(groups, now < index ? index + 1 : index);
+      showGroup();
+    }
+    var note = $('star-note');
+    note.textContent = group.name + (isStarred(group) ? ' is now at the top.' : ' has no star now.');
+    note.hidden = false;
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(function () { note.hidden = true; }, BANNER_MS);
+  }
+
+  // The cloud copy came: other groups may have stars now.
+  function refreshStars() {
+    if (!opened || lists.hidden) { return; }
+    var group = groups[groupList.index];
+    var itemIndex = itemList.index;
+    arrange();
+    groupList.replace(groups, groups.indexOf(group));
+    showGroup(itemIndex);
   }
 
   // ---- Opening a playlist ----
@@ -131,8 +206,8 @@
     allGroups = [];
     byName.forEach(function (channels, name) { allGroups.push({ name: name, channels: channels }); });
     if (allGroups.length !== 1) { allGroups.unshift({ name: 'All', channels: items, mixed: true }); }
-    groups = allGroups;
     found = [];
+    groups = inOrder();
     lists.hidden = false;
     searchBtn.hidden = false;
 
@@ -349,9 +424,8 @@
     var text = searchInput.value.trim();
     var items = allGroups[0].channels;
     found = text ? window.Search.find(allGroups.filter(function (group) { return !group.mixed; }), text) : [];
-    groups = !text ? allGroups
-      : [{ name: 'Search: ' + text, mixed: true, channels: window.Search.find(items, text) }]
-        .concat(found, allGroups.filter(function (group) { return found.indexOf(group) < 0; }));
+    groups = text ? [{ name: 'Search: ' + text, mixed: true, search: true, channels: window.Search.find(items, text) }] : [];
+    arrange();
     // If the text only matches groups, open the first of them.
     groupList.set(groups, text && !groups[0].channels.length && found.length ? 1 : 0);
     showGroup();
@@ -482,14 +556,11 @@
   document.addEventListener('keydown', function (e) {
     if (e.keyCode === KEY.RED) { goHome(); return; }
     if (e.keyCode === KEY.STOP) { stop(); return; }
-    if (!opened && !browser.hidden) { // choosing a playlist
-      if (window.Chooser.onKey(e)) { return; }
-      if ((e.keyCode === KEY.BACK || e.keyCode === KEY.ESC) && !e.repeat) { goHome(); }
-      return;
-    }
+    if (!opened && !browser.hidden) { window.Chooser.onKey(e); return; } // choosing a playlist
     if (!searchInput.hidden) { searchKey(e); return; }
     if ((browser.hidden || !lists.hidden) && numberKey(e)) { e.preventDefault(); return; }
     if (e.keyCode === KEY.GREEN) { e.preventDefault(); openSearch(); return; }
+    if (e.keyCode === KEY.YELLOW) { if (!e.repeat && !browser.hidden && !lists.hidden) { starGroup(); } return; }
     if (browser.hidden) { fullScreenKey(e); } else { browserKey(e); }
   });
   document.addEventListener('click', clearTyped, true);
@@ -497,6 +568,7 @@
   $('home').addEventListener('click', goHome);
   $('home').addEventListener('mouseenter', function () { if (!opened) { $('home').focus(); } });
   searchBtn.addEventListener('click', openSearch);
+  $('star').addEventListener('click', starGroup);
   JUMPS.forEach(function (id) {
     $(id).addEventListener('click', function () {
       closeSearch();
@@ -522,8 +594,9 @@
     noteEl: $('cloud-note'),
     toDocument: function () { return { playlists: window.Saved.all() }; },
     use: function (doc) {
-      window.Saved.replace(doc.playlists.map(function (p) { return { id: p.id, name: p.name, url: p.url }; }));
+      window.Saved.replace(doc.playlists.map(function (p) { return { id: p.id, name: p.name, url: p.url, starredGroups: p.starredGroups }; }));
       window.Chooser.refresh();
+      refreshStars();
     },
     isBusy: window.Chooser.isEditing
   });

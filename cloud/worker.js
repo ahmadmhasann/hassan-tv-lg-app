@@ -40,6 +40,8 @@ const DOCUMENTS = {
       const ok = Array.isArray(doc.playlists) && doc.playlists.every((playlist) =>
         playlist && isText(playlist.id) && isText(playlist.name) && isText(playlist.url) && /^https?:\/\/./i.test(playlist.url));
       if (!ok) { return 'playlists must be a list, and every playlist needs an id, a name and an http address'; }
+      const stars = doc.playlists.every(({ starredGroups: names }) => names === undefined || (Array.isArray(names) && names.every(isText)));
+      if (!stars) { return 'starredGroups must be a list of names'; }
       return hasRepeats(doc.playlists.map((p) => p.id)) ? 'two playlists have the same id' : '';
     }
   }

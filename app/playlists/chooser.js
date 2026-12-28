@@ -150,19 +150,18 @@
     row[Math.max(0, Math.min(x, row.length - 1))].focus();
   }
 
-  // Returns true if the key was used here.
+  // Back does nothing here: only the red button and the home icon leave.
   function onKey(e) {
-    if (editing) { dialogKey(e); return true; }
+    if (editing) { dialogKey(e); return; }
     switch (e.keyCode) {
       case KEY.UP: moveFocus(-1, 0); break;
       case KEY.DOWN: moveFocus(1, 0); break;
       case KEY.LEFT: moveFocus(0, -1); break;
       case KEY.RIGHT: moveFocus(0, 1); break;
-      case KEY.OK: if (!e.repeat) { return true; } break; // the button's own click
-      default: return false;
+      case KEY.OK: if (!e.repeat) { return; } break; // the button's own click
+      default: return;
     }
     e.preventDefault();
-    return true;
   }
 
   document.querySelector('.window').addEventListener('submit', function (e) { e.preventDefault(); });

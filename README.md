@@ -42,11 +42,11 @@ In full screen, the blue button turns subtitles on and off. They only show on ch
 
 ## Playlists
 
-For any M3U playlist: live channels, videos or recordings. It starts with one, Quranic Audio. **Add a playlist** asks for a name and an address, and each playlist has Edit and Delete buttons. OK opens a playlist, with its groups on the left and their items on the right. Moving, numbers and the green search button work as in Live TV.
+For any M3U playlist: live channels, videos or recordings. It starts with one, Quranic Audio. **Add a playlist** asks for a name and an address, and each playlist has Edit and Delete buttons. OK opens a playlist, with its groups on the left and their items on the right. Moving, numbers and the green search button work as in Live TV. The yellow button stars a group: starred groups come right after "All".
 
-While a video or recording plays, OK pauses it, and Left and Right skip 10 seconds. Up and Down (or the channel buttons) change the item, and the next one of the group starts by itself at the end. On a live channel, OK shows the lists. Back goes from full screen to the lists, then to the playlists, then home. What plays goes on until the home screen, or until Stop.
+While a video or recording plays, OK pauses it, and Left and Right skip 10 seconds. Up and Down (or the channel buttons) change the item, and the next one of the group starts by itself at the end. On a live channel, OK shows the lists. Back goes from full screen to the lists, then to the playlists; only the red button and the home icon go to the home screen. What plays goes on until the home screen, or until Stop.
 
-The playlists are saved on the TV, and in the cloud if you want. The cloud copy has their full addresses, with the login if there is one in them.
+The playlists and their starred groups are saved on the TV, and in the cloud if you want. The cloud copy has their full addresses, with the login if there is one in them.
 
 ## Keep the categories and playlists in the cloud
 

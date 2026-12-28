@@ -6,7 +6,7 @@
   var STORE_KEY = 'playlists';
   var FIRST = [{ id: 'quranicaudio', name: 'Quranic Audio', url: 'https://quran.aymane.xyz/quranicaudio.m3u8' }];
 
-  var list = read(); // { id, name, url }
+  var list = read(); // { id, name, url, starredGroups: names, in the order they were starred }
   var onChange = function () {};
 
   function read() {
@@ -23,6 +23,11 @@
     store();
     onChange();
   }
+
+  function get(id) { return list.filter(function (p) { return p.id === id; })[0]; }
+
+  // Playlists saved before there were stars have none.
+  function starsOf(id) { return (get(id) || {}).starredGroups || []; }
 
   // What the channels of a playlist are saved as.
   function keyOf(playlist) { return 'playlist:' + playlist.id; }
@@ -45,6 +50,16 @@
     toAddress: toAddress,
     hostOf: function (playlist) { return new URL(playlist.url).host; },
     onChange: function (listener) { onChange = listener; }, // told when the user changes something
+    starsOf: starsOf,
+    toggleStar: function (id, name) {
+      var playlist = get(id);
+      if (!playlist) { return; } // deleted by another app meanwhile
+      var stars = starsOf(id).slice();
+      var at = stars.indexOf(name);
+      if (at >= 0) { stars.splice(at, 1); } else { stars.push(name); }
+      playlist.starredGroups = stars;
+      save();
+    },
     // With the cloud copy
     replace: function (newList) {
       list.forEach(function (old) {
