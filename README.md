@@ -34,7 +34,7 @@ The address is inside the packaged app in `dist/`, so do not share that file.
 
 Live TV opens the last channel watched. In the lists, Left and Right move between groups and channels, and OK plays. The buttons beside each list, one more press to the left or right, go to its start and end. In full screen, Up and Down (or the channel buttons) change the channel, and OK or Back shows the lists again.
 
-The green button or the search icon finds channels by name. The results stay at the top of the groups until the next search; an empty search removes them.
+The green button or the search icon finds channels and categories by name: the channels are on the right, and the categories move to the top of the left list. The results stay at the top of the groups until the next search; an empty search removes them.
 
 Your own categories come right after "All channels", each with an icon. There are six to begin with: Favorites, Entertainment, News, Kids, Music and Quran. The yellow button puts a channel in them, from the list or in full screen. The settings icon is for adding, renaming and deleting them. They are kept on the TV.
 
@@ -54,7 +54,7 @@ The arrow keys and Enter act as the remote.
 | `app/quran/` | The Quran mode, copied from the Quran Radio project |
 | `app/live/live.js` | The Live TV lists, full screen and remote keys |
 | `app/live/playlist.js` | Downloads and reads the playlist |
-| `app/live/search.js` | Finds channels by name |
+| `app/live/search.js` | Finds channels and categories by name |
 | `app/live/categories.js` | The user's own categories |
 | `app/live/dialogs.js` | The settings window, and choosing a channel's categories |
 | `app/live/player.js` | Plays a channel and reconnects |

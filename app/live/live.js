@@ -32,7 +32,8 @@
 
   var allGroup = null;       // every channel
   var playlistGroups = [];   // the groups the playlist has
-  var searchGroup = null;    // the last search, if any
+  var searchGroup = null;    // the channels the last search found, if any
+  var foundGroups = [];      // and the groups it found
   var byId = new Map();      // Categories.idOf(channel) -> channel
   var groups = [];     // all groups shown: { key, name, category, channels }
   var playing = null;  // the channel chosen
@@ -73,6 +74,7 @@
           if (item) { fill(row, item); }
         }
         if (item && item === playing) { row.classList.add('playing'); }
+        if (foundGroups.indexOf(item) >= 0) { row.classList.add('found'); }
       });
     };
     list.select = function (index) {
@@ -123,7 +125,7 @@
     channelList.set(channels, index || 0);
     channelList.el.hidden = !channels.length;
     emptyEl.hidden = channels.length > 0;
-    emptyEl.textContent = group === searchGroup ? 'No channels found.'
+    emptyEl.textContent = group === searchGroup ? 'Nothing found.'
       : 'No channels here yet. Go to a channel in another group and press the yellow button.';
   }
 
@@ -203,8 +205,8 @@
     if (channel && (browser.hidden || focus === 'channels')) { window.Dialogs.openPicker(channel); }
   }
 
-  // The last search comes first. The user's categories come after "All channels",
-  // before the playlist's groups.
+  // What the last search found comes first. The user's categories come after
+  // "All channels", before the playlist's groups.
   function buildGroups() {
     var mine = window.Categories.all().map(function (category) {
       return {
@@ -212,7 +214,14 @@
         channels: category.ids.map(function (id) { return byId.get(id); }).filter(Boolean)
       };
     });
-    groups = (searchGroup ? [searchGroup] : []).concat(allGroup, mine, playlistGroups);
+    groups = [allGroup].concat(mine, playlistGroups);
+    foundGroups = [];
+    if (searchGroup) {
+      var find = window.Search.find;
+      foundGroups = find(mine, searchGroup.text).concat(find(playlistGroups, searchGroup.text));
+      var found = new Set(foundGroups);
+      groups = [searchGroup].concat(foundGroups, groups.filter(function (group) { return !found.has(group); }));
+    }
   }
 
   function indexOfGroup(key) {
@@ -237,8 +246,9 @@
 
   var typingTimer = null;
 
-  // The results are a group of their own at the top of the list. They follow the
-  // typing, because the TV's keyboard leaves the first rows visible.
+  // The channels found are a group of their own at the top of the list, and the
+  // groups found come next. They follow the typing, because the TV's keyboard
+  // leaves the first rows visible.
   function openSearch() {
     if (!allGroup || !searchInput.hidden) { return; }
     if (browser.hidden) { showBrowser(true); }
@@ -258,7 +268,13 @@
       key: 'search', text: text, name: 'Search: ' + text, channels: window.Search.find(allGroup.channels, text)
     } : null;
     buildGroups();
-    groupList.set(groups, 0);
+    showResults();
+  }
+
+  // If the text only matches groups, open the first of them.
+  function showResults() {
+    var onlyGroups = searchGroup && !searchGroup.channels.length && foundGroups.length;
+    groupList.set(groups, onlyGroups ? 1 : 0);
     showGroup();
   }
 
@@ -267,8 +283,7 @@
     runSearch();
     hideSearchBox();
     if (searchGroup) { // go to the results, even if another group was open
-      groupList.set(groups, 0);
-      showGroup();
+      showResults();
     }
     setFocus('channels');
   }

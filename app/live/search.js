@@ -1,4 +1,4 @@
-// Finds channels by name.
+// Finds channels, or groups of channels, by name.
 (function () {
   'use strict';
 
@@ -11,27 +11,29 @@
       .replace(/[^\p{L}\p{N}+]+/gu, ' ').trim();
   }
 
-  var index = null; // { channel, name, joined } for each channel, made once
+  var indexes = new WeakMap(); // a list -> { item, name, joined } for each item, made once
 
   // Every word must be in the name, in any order. "mbc1" also finds "MBC 1".
   // Names with a word that starts with the text come first.
-  function search(channels, text) {
+  function search(items, text) {
     var query = simplify(text);
     if (!query) { return []; }
-    index = index || channels.map(function (channel) {
-      var name = simplify(channel.name);
-      return { channel: channel, name: ' ' + name, joined: name.replace(/ /g, '') };
-    });
+    if (!indexes.has(items)) {
+      indexes.set(items, items.map(function (item) {
+        var name = simplify(item.name);
+        return { item: item, name: ' ' + name, joined: name.replace(/ /g, '') };
+      }));
+    }
     var words = query.split(' ');
     var joined = query.replace(/ /g, '');
     var first = [];
     var rest = [];
-    index.forEach(function (item) {
-      if (item.name.indexOf(' ' + query) >= 0) {
-        first.push(item.channel);
-      } else if (item.joined.indexOf(joined) >= 0 ||
-          words.every(function (word) { return item.name.indexOf(word) >= 0; })) {
-        rest.push(item.channel);
+    indexes.get(items).forEach(function (entry) {
+      if (entry.name.indexOf(' ' + query) >= 0) {
+        first.push(entry.item);
+      } else if (entry.joined.indexOf(joined) >= 0 ||
+          words.every(function (word) { return entry.name.indexOf(word) >= 0; })) {
+        rest.push(entry.item);
       }
     });
     return first.concat(rest);
