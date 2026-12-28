@@ -1,13 +1,13 @@
 'use strict';
 
 // Copies what the app has saved on the TV (the categories, the starred groups,
-// the settings) to this computer, or puts it back.
+// the playlists, the settings) to this computer, or puts it back.
 //
 //   npm run backup-tv               saves a copy in backups/
 //   npm run restore-tv              puts the newest copy back
 //   npm run restore-tv -- FILE      puts this copy back
 //
-// The playlist's address is not part of it.
+// The addresses of the playlists are part of it, but not Live TV's own.
 
 const { spawn, spawnSync } = require('child_process');
 const fs = require('fs');
@@ -75,17 +75,19 @@ async function withApp(use) {
   }
 }
 
-// Without what cloud.js remembers about the cloud copy: it is only right for now.
+// Without what sync.js remembers about the cloud copies: it is only right for now.
 async function read(run) {
   const data = JSON.parse(await run('JSON.stringify(Object.assign({}, localStorage))'));
   delete data.liveCloud;
+  delete data.playlistsCloud;
   return data;
 }
 
 function describe(data) {
   const categories = JSON.parse(data.liveCategories || '[]');
   const stars = JSON.parse(data.liveStarred || '[]');
-  return categories.map((c) => c.name + ' ' + c.ids.length).join(', ') + '; starred groups: ' + stars.length;
+  const playlists = data.playlists ? '; playlists: ' + JSON.parse(data.playlists).length : ''; // older backups have none
+  return categories.map((c) => c.name + ' ' + c.ids.length).join(', ') + '; starred groups: ' + stars.length + playlists;
 }
 
 function save(data, prefix) {
@@ -113,6 +115,7 @@ function open(file) {
     throw new Error('This backup cannot be read: ' + file);
   }
   delete backup.data.liveCloud;
+  delete backup.data.playlistsCloud;
   const strings = Object.values(backup.data).every((value) => typeof value === 'string');
   if (backup.app !== APP || !backup.data.liveCategories || !strings) { throw new Error('This is not a backup of the app: ' + file); }
   return backup;
@@ -130,12 +133,13 @@ async function restore(file) {
   await withApp(async (run) => {
     const before = await read(run);
     if (before.liveCategories) { console.log('What was on the TV is in ' + save(before, 'before-restore-')); }
-    // Counts as a change made now, so that it also replaces the cloud copy. Then
+    // Counts as a change made now, so that it also replaces the cloud copies. Then
     // opens the home screen, so that no page still has the old data.
     await run('(function (data) {' +
       'Object.keys(data).forEach(function (key) { localStorage.setItem(key, data[key]); });' +
       'localStorage.setItem("liveCloud", JSON.stringify({ changedAt: Date.now() }));' +
-      'location.replace(location.pathname.replace(/(live|quran)\\/index\\.html$/, "index.html"));' +
+      'if (data.playlists) { localStorage.setItem("playlistsCloud", JSON.stringify({ changedAt: Date.now() })); }' +
+      'location.replace(location.pathname.replace(/(live|playlists|quran)\\/index\\.html$/, "index.html"));' +
       '}(' + JSON.stringify(chosen.data) + '))');
     await wait(1500);
     const now = await read(run);

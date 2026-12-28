@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=1920">
+  <meta name="referrer" content="no-referrer">
+  <title>Playlists</title>
+  <!-- The lists and windows look the same as in Live TV. -->
+  <link rel="stylesheet" href="../live/live.css">
+  <link rel="stylesheet" href="playlists.css">
+</head>
+<body>
+  <video id="player" playsinline></video>
+  <main id="browser">
+    <header>
+      <h1 dir="auto">Playlists</h1>
+      <input id="search-input" type="text" maxlength="40" dir="auto" autocomplete="off" placeholder="Name or group" hidden>
+      <button id="search" class="icon" type="button" hidden tabindex="-1" aria-label="Search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.610 0 3.090-.59 4.230-1.570l.27.28v.79l5 4.990L20.490 19zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>
+      </button>
+      <button id="home" class="icon" type="button" tabindex="-1" aria-label="Home">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      </button>
+    </header>
+    <p id="message" role="status"></p>
+    <div id="chooser">
+      <button id="add" type="button">Add a playlist</button>
+      <div id="playlist-rows"></div>
+      <p id="cloud-note" role="status"></p>
+    </div>
+    <div id="lists" hidden>
+      <div class="jumps">
+        <button id="groups-start" type="button" tabindex="-1" aria-label="First group">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14M12 20V9M7 14l5-5 5 5"/></svg>
+        </button>
+        <button id="groups-end" type="button" tabindex="-1" aria-label="Last group">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14M12 4v11M7 10l5 5 5-5"/></svg>
+        </button>
+      </div>
+      <ul id="groups"></ul>
+      <ul id="channels"></ul>
+      <p id="empty" hidden>Nothing found.</p>
+      <div class="jumps">
+        <button id="channels-start" type="button" tabindex="-1" aria-label="First item">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14M12 20V9M7 14l5-5 5 5"/></svg>
+        </button>
+        <button id="channels-end" type="button" tabindex="-1" aria-label="Last item">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14M12 4v11M7 10l5 5 5-5"/></svg>
+        </button>
+      </div>
+    </div>
+  </main>
+  <!-- What is on the screen while something without a picture plays -->
+  <div id="audio" hidden><img id="audio-logo" alt=""><p id="audio-name" dir="auto"></p><p id="audio-group" dir="auto"></p></div>
+  <div id="typed" hidden><p id="typed-number"></p><p id="typed-name" dir="auto"></p></div>
+  <div id="banner" hidden>
+    <p id="banner-title"><span id="banner-number"></span><span id="banner-name" dir="auto"></span></p>
+    <div id="progress" hidden><div id="progress-fill"></div></div>
+    <p id="banner-status" role="status"></p>
+    <p id="banner-help">OK pauses. Left and Right skip 10 seconds. Up and Down change the item.</p>
+  </div>
+  <div id="dialog" hidden>
+    <form class="window" autocomplete="off">
+      <h2 id="dialog-title"></h2>
+      <label>Name<input id="dialog-name" type="text" maxlength="60" dir="auto"></label>
+      <label>Address<input id="dialog-url" type="url" maxlength="2000" placeholder="https://…"></label>
+      <p id="dialog-note" role="status"></p>
+      <div class="row"><button id="dialog-save" type="button">Save</button><button id="dialog-cancel" type="button">Cancel</button></div>
+    </form>
+  </div>
+  <script src="../live/lib/hls.min.js"></script>
+  <!-- Not in git: see ../live/cloud.example.js -->
+  <script src="../live/cloud.local.js"></script>
+  <script src="../live/playlist.js"></script>
+  <script src="../live/player.js"></script>
+  <script src="../live/search.js"></script>
+  <script src="../live/list.js"></script>
+  <script src="../live/sync.js"></script>
+  <script src="saved.js"></script>
+  <script src="chooser.js"></script>
+  <script src="playlists.js"></script>
+</body>
+</html>

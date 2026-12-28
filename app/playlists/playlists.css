@@ -1,0 +1,37 @@
+/* On top of ../live/live.css */
+h1 { min-width: 0; margin-right: 40px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#home { flex: none; }
+#search { flex: none; }
+.icon:focus { border-color: #fff; background: linear-gradient(120deg, #0077e6, #6a1fe0); }
+
+/* ---- Choosing a playlist ---- */
+#chooser button {
+  height: 88px; padding: 0 32px; border: 4px solid #2b2a66; border-radius: 16px;
+  background: #0d0c38; color: #fff; font: inherit; font-size: 34px; cursor: pointer; outline: none;
+}
+#chooser button:focus { border-color: #fff; background: linear-gradient(120deg, #0077e6, #6a1fe0); }
+#playlist-rows { max-height: 624px; margin: 24px 0; overflow-y: auto; }
+#playlist-rows::-webkit-scrollbar { display: none; }
+#playlist-rows .row { display: flex; margin-bottom: 16px; }
+#playlist-rows button { flex: none; width: 190px; margin-left: 16px; }
+#playlist-rows .open { flex: 1; display: flex; align-items: center; min-width: 0; margin-left: 0; text-align: left; }
+#playlist-rows .name { flex: 1; min-width: 0; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#playlist-rows .host { flex: none; max-width: 600px; margin-left: 32px; font-size: 26px; color: #c9c8ea; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.window label { display: block; margin-bottom: 20px; font-size: 28px; color: #c9c8ea; }
+.window label input { display: block; margin-top: 8px; border-color: #2b2a66; }
+.window label input:focus { border-color: #19c8ff; }
+
+/* ---- Playing ---- */
+#audio {
+  position: fixed; top: 0; left: 0; width: 100%; height: 100%; padding: 150px 160px 0; text-align: center;
+  background: linear-gradient(150deg, #020a38 0%, #03021c 45%, #03021c 65%, #1c0555 100%);
+}
+#browser:not([hidden]) ~ #audio { display: none; }
+#audio-logo { height: 200px; max-width: 900px; margin-bottom: 48px; object-fit: contain; }
+#audio-name { font-size: 88px; font-weight: bold; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#audio-group { margin-top: 16px; font-size: 48px; color: #c9c8ea; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#progress { height: 12px; margin: 24px 0 8px; border-radius: 6px; background: #2b2a66; overflow: hidden; }
+#progress-fill { width: 0; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #19c8ff, #b32be0); }
+#banner-help { position: absolute; right: 40px; bottom: 28px; font-size: 28px; line-height: 44px; color: #c9c8ea; }
+#progress[hidden] ~ #banner-help { display: none; }

@@ -1,4 +1,6 @@
-// Plays one channel at a time and reconnects when it stops.
+// Plays one channel at a time and reconnects when it stops. Used by Live TV and
+// Playlists. With onEnded(), it can also play files, which have an end: these
+// can be paused, and continue from the same place after a problem.
 (function () {
   'use strict';
 
@@ -17,6 +19,9 @@
   var startTime = 0;
   var lastProgressAt = 0;
   var onState = function () {};
+  var onEnded = null;
+  var paused = false;
+  var resumeAt = 0; // seconds into the file
 
   // The TV's own player handles the most formats, so it goes first there. HLS
   // can also use hls.js, because the TV's player hangs on some HLS streams. With
@@ -28,7 +33,10 @@
     return window.PalmServiceBridge ? (tries % 2 === 1) !== captions : true;
   }
 
+  function isFile() { return !!onEnded && isFinite(video.duration) && video.duration > 0; }
+
   function unload() {
+    if (isFile() && video.currentTime) { resumeAt = video.currentTime; }
     clearTimeout(retryTimer);
     retryTimer = null;
     if (hls) { hls.destroy(); hls = null; }
@@ -44,11 +52,12 @@
 
   function start() {
     unload();
+    paused = false;
     lastTime = 0;
     startTime = 0;
     lastProgressAt = Date.now();
     if (useHlsJs()) {
-      hls = new window.Hls();
+      hls = new window.Hls({ liveDurationInfinity: true });
       hls.on(window.Hls.Events.ERROR, function (event, data) { if (data.fatal) { retry(); } });
       hls.loadSource(url);
       hls.attachMedia(video);
@@ -74,10 +83,36 @@
   }
 
   function play(address) {
+    unload();
+    resumeAt = 0;
     url = address;
+    restart();
+  }
+
+  function restart() {
     tries = 0;
     onState('connecting');
     start();
+  }
+
+  // Pauses a file, or continues it.
+  function toggle() {
+    if (!url || !lastTime || !isFile()) { return; }
+    paused = !paused;
+    if (paused) {
+      video.pause();
+    } else {
+      lastProgressAt = Date.now();
+      var started = video.play();
+      if (started) { started.catch(function () {}); }
+    }
+    onState(paused ? 'paused' : 'playing');
+  }
+
+  function seek(seconds) {
+    if (!url || !lastTime || !isFile()) { return; }
+    lastProgressAt = Date.now();
+    video.currentTime = Math.max(0, Math.min(video.currentTime + seconds, video.duration - 1));
   }
 
   // Turning them off keeps the player in use, so that the picture is not interrupted.
@@ -92,7 +127,16 @@
   }
 
   video.addEventListener('error', function () { if (video.getAttribute('src')) { retry(); } });
-  video.addEventListener('ended', retry);
+  video.addEventListener('ended', function () {
+    if (!isFile()) { retry(); return; }
+    url = null;
+    onState('ended');
+    onEnded();
+  });
+  video.addEventListener('loadedmetadata', function () {
+    if (resumeAt && isFile()) { video.currentTime = resumeAt; }
+    resumeAt = 0;
+  });
   video.addEventListener('timeupdate', function () {
     if (!url || retryTimer || video.currentTime === lastTime) { return; }
     if (!lastTime) {
@@ -104,19 +148,23 @@
     if (lastTime - startTime > STEADY_SECONDS) { tries = 0; }
   });
   setInterval(function () {
-    if (url && !retryTimer && !document.hidden && Date.now() - lastProgressAt > STALL_MS) { retry(); }
+    if (url && !paused && !retryTimer && !document.hidden && Date.now() - lastProgressAt > STALL_MS) { retry(); }
   }, 1000);
 
   // Leaving the app stops the channel; returning reconnects.
   document.addEventListener('visibilitychange', function () {
     if (!url) { return; }
-    if (document.hidden) { unload(); } else { play(url); }
+    if (document.hidden) { unload(); } else { restart(); }
   });
 
   window.Player = {
     play: play,
     stop: stop,
     useCaptions: useCaptions,
+    toggle: toggle,
+    seek: seek,
+    isFile: isFile,
+    onEnded: function (listener) { onEnded = listener; }, // a file has played to its end
     onState: function (listener) { onState = listener; }
   };
 }());

@@ -3,28 +3,12 @@
 (function () {
   'use strict';
 
-  var MESSAGE_MS = 3000;
   var KEY = { LEFT: 37, RIGHT: 39, BACK: 461, ONE: 49 };
 
   var buttons = Array.prototype.slice.call(document.querySelectorAll('nav button'));
-  var messageEl = document.getElementById('message');
-  var messageTimer = null;
-
-  function showMessage(text) {
-    clearTimeout(messageTimer);
-    messageEl.textContent = text;
-    messageTimer = setTimeout(function () { messageEl.textContent = ''; }, MESSAGE_MS);
-  }
 
   buttons.forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var page = btn.getAttribute('data-page');
-      if (page) {
-        location.href = page;
-      } else {
-        showMessage(btn.querySelector('.name').textContent + ' is coming soon');
-      }
-    });
+    btn.addEventListener('click', function () { location.href = btn.getAttribute('data-page'); });
     // Magic Remote pointer: hovering moves the focus too.
     btn.addEventListener('mouseenter', function () { btn.focus(); });
   });

@@ -58,7 +58,13 @@
   }
 
   function loadM3u(url) {
-    return download(url).then(function (text) { return parse(text, url); });
+    return download(url).then(function (text) {
+      // Not a list of channels, but a single stream in parts
+      if (/^#EXT-X-(TARGETDURATION|STREAM-INF)/m.test(text)) {
+        return [{ name: 'Stream', group: 'Other', logo: '', url: url }];
+      }
+      return parse(text, url);
+    });
   }
 
   // Addresses like http://server/get.php?username=…&password=… belong to an
@@ -122,38 +128,45 @@
     });
   }
 
-  function readSaved(url) {
-    return withStore('readonly', function (store) { return store.get('last'); }).then(function (saved) {
+  function readSaved(url, key) {
+    return withStore('readonly', function (store) { return store.get(key); }).then(function (saved) {
       return saved && saved.url === url ? saved : null; // the address may have changed
     }).catch(function () { return null; });
   }
 
-  function save(url, channels) {
+  function save(url, key, channels) {
     return withStore('readwrite', function (store) {
-      return store.put({ url: url, time: Date.now(), channels: channels }, 'last');
+      return store.put({ url: url, time: Date.now(), channels: channels }, key);
     }).catch(function (err) { console.warn('playlist not saved: ' + err.name); });
   }
 
   // Resolves to the channels: { name, group, logo, url }. An old saved list is
-  // shown at once, and its replacement is used the next time.
-  function load(url) {
-    return readSaved(url).then(function (saved) {
-      if (!saved) { return refresh(url); }
-      if (Date.now() - saved.time > FRESH_MS) { refresh(url).catch(function () {}); }
+  // shown at once, and its replacement is used the next time. The key is what the
+  // list is saved as; Live TV's own playlist has none.
+  function load(url, key) {
+    key = key || 'last';
+    return readSaved(url, key).then(function (saved) {
+      if (!saved) { return refresh(url, key); }
+      if (Date.now() - saved.time > FRESH_MS) { refresh(url, key).catch(function () {}); }
       return saved.channels;
     });
   }
 
-  function refresh(url) {
+  function refresh(url, key) {
     var channels = isXtream(url)
       ? loadXtream(url).catch(function () { return loadM3u(url); })
       : loadM3u(url);
     return channels.then(function (list) {
       if (!list.length) { throw new Error('it has no channels'); }
-      save(url, list);
+      save(url, key, list);
       return list;
     });
   }
 
-  window.Playlist = { load: load, parse: parse };
+  // Removes a saved list.
+  function forget(key) {
+    return withStore('readwrite', function (store) { return store.delete(key); }).catch(function () {});
+  }
+
+  window.Playlist = { load: load, parse: parse, forget: forget };
 }());

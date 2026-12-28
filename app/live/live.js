@@ -50,110 +50,58 @@
 
   function goHome() { location.replace('../index.html'); }
 
-  // A list that only has elements for the rows on the screen.
-  function List(id, fill, onClick, numbered) {
-    var el = document.getElementById(id);
-    var list = { el: el, items: [], index: 0, top: 0 };
-    var rows = [];
-    for (var i = 0; i < ROWS; i += 1) { rows.push(addRow(i)); }
-
-    function addRow(i) {
-      var row = document.createElement('li');
-      row.addEventListener('click', function () {
-        var index = list.top + i;
-        if (index >= list.items.length) { return; }
-        if (moving) { moveTo(index); endMove(true); return; } // only channels get here
-        if (!searchInput.hidden) { hideSearchBox(); }
-        list.select(index);
-        onClick();
-      });
-      el.appendChild(row);
-      return row;
-    }
-    list.render = function () {
-      rows.forEach(function (row, i) {
-        var item = list.items[list.top + i];
-        row.className = !item ? 'empty' : (list.top + i === list.index ? 'selected' : '');
-        if (row.item !== item) {
-          row.item = item;
-          row.textContent = '';
-          if (item) {
-            if (numbered) { addText(row, 'number', ''); }
-            fill(row, item);
-          }
-        }
-        if (item && numbered) {
-          row.firstChild.textContent = list.top + i + 1;
-          row.firstChild.style.minWidth = String(list.items.length).length + 'ch'; // names line up
-        }
-        if (item && item === playing) { row.classList.add('playing'); }
-        if (item && moving && item === moving.channel) { row.classList.add('moving'); }
-        if (foundGroups.indexOf(item) >= 0) { row.classList.add('found'); }
-      });
-    };
-    // Draws the rows again, for when something about the items has changed.
-    list.redraw = function () {
-      rows.forEach(function (row) { row.item = null; });
-      list.render();
-    };
-    list.select = function (index) {
-      list.index = Math.max(0, Math.min(index, list.items.length - 1));
-      if (list.index < list.top) { list.top = list.index; }
-      if (list.index >= list.top + ROWS) { list.top = list.index - ROWS + 1; }
-      list.render();
-    };
-    // Other items in the same place on the screen.
-    list.replace = function (items, index) {
-      list.items = items;
+  // A click on a row of either list.
+  function onRow(action) {
+    return function (list, index) {
+      if (moving) { moveTo(index); endMove(true); return; } // only channels get here
+      if (!searchInput.hidden) { hideSearchBox(); }
       list.select(index);
-      list.redraw();
+      action();
     };
-    list.set = function (items, index) {
-      list.items = items;
-      list.top = Math.max(0, Math.min(index - 3, items.length - ROWS));
-      list.select(index);
-    };
-    return list;
   }
 
-  function addText(row, className, text) {
-    var el = document.createElement('span');
-    el.className = className;
-    el.dir = 'auto';
-    el.textContent = text;
-    row.appendChild(el);
+  function decorate(row, item) {
+    if (item === playing) { row.classList.add('playing'); }
+    if (moving && item === moving.channel) { row.classList.add('moving'); }
+    if (foundGroups.indexOf(item) >= 0) { row.classList.add('found'); }
   }
 
-  var groupList = new List('groups', function (row, group) {
-    if (group.category) { row.appendChild(window.Categories.icon(group.category)); }
-    if (isStarred(group)) {
-      var star = window.Categories.icon({ icon: 'star' });
-      star.classList.add('filled');
-      row.appendChild(star);
-    }
-    addText(row, 'name', group.name);
-    addText(row, 'count', String(group.channels.length));
-  }, function () { showGroup(); setFocus('groups'); });
+  var addText = window.List.addText;
 
-  var channelList = new List('channels', function (row, channel) {
-    if (channel.logo) {
-      var img = document.createElement('img');
-      img.className = 'logo';
-      img.alt = '';
-      img.onerror = function () { img.style.visibility = 'hidden'; };
-      img.src = channel.logo;
-      row.appendChild(img);
+  var groupList = new window.List('groups', {
+    rows: ROWS,
+    decorate: decorate,
+    onClick: onRow(function () { showGroup(); setFocus('groups'); }),
+    fill: function (row, group) {
+      if (group.category) { row.appendChild(window.Categories.icon(group.category)); }
+      if (isStarred(group)) {
+        var star = window.Categories.icon({ icon: 'star' });
+        star.classList.add('filled');
+        row.appendChild(star);
+      }
+      addText(row, 'name', group.name);
+      addText(row, 'count', String(group.channels.length));
     }
-    addText(row, 'name', channel.name);
-    // The icons of the user's categories it is in
-    var icons = document.createElement('span');
-    icons.className = 'icons';
-    window.Categories.all().forEach(function (category) {
-      if (window.Categories.has(category, channel)) { icons.appendChild(window.Categories.icon(category)); }
-    });
-    row.appendChild(icons);
-    addText(row, 'group', channel.group);
-  }, function () { setFocus('channels'); watch(); }, true);
+  });
+
+  var channelList = new window.List('channels', {
+    rows: ROWS,
+    numbered: true,
+    decorate: decorate,
+    onClick: onRow(function () { setFocus('channels'); watch(); }),
+    fill: function (row, channel) {
+      if (channel.logo) { window.List.addLogo(row, channel.logo); }
+      addText(row, 'name', channel.name);
+      // The icons of the user's categories it is in
+      var icons = document.createElement('span');
+      icons.className = 'icons';
+      window.Categories.all().forEach(function (category) {
+        if (window.Categories.has(category, channel)) { icons.appendChild(window.Categories.icon(category)); }
+      });
+      row.appendChild(icons);
+      addText(row, 'group', channel.group);
+    }
+  });
 
   function showGroup(index) {
     var group = groups[groupList.index];
