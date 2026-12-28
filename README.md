@@ -36,7 +36,7 @@ Live TV opens the last channel watched. In the lists, Left and Right move betwee
 
 The green button or the search icon finds channels and categories by name: the channels are on the right, and the categories move to the top of the left list. The results stay at the top of the groups until the next search; an empty search removes them.
 
-Your own categories come right after "All channels", each with an icon. There are six to begin with: Favorites, Entertainment, News, Kids, Music and Quran. The yellow button puts a channel in them, from the list or in full screen. The settings icon is for adding, renaming and deleting them. They are kept on the TV.
+Your own categories come right after "All channels", each with an icon. A channel shows the icons of the categories it is in. There are six to begin with: Favorites, Entertainment, News, Kids, Music and Quran. The yellow button puts a channel in them, from the list or in full screen. The settings icon is for adding, renaming and deleting them. They are kept on the TV.
 
 ## Test on a computer
 

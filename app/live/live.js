@@ -77,6 +77,11 @@
         if (foundGroups.indexOf(item) >= 0) { row.classList.add('found'); }
       });
     };
+    // Draws the rows again, for when something about the items has changed.
+    list.redraw = function () {
+      rows.forEach(function (row) { row.item = null; });
+      list.render();
+    };
     list.select = function (index) {
       list.index = Math.max(0, Math.min(index, list.items.length - 1));
       if (list.index < list.top) { list.top = list.index; }
@@ -115,6 +120,13 @@
       row.appendChild(img);
     }
     addText(row, 'name', channel.name);
+    // The icons of the user's categories it is in
+    var icons = document.createElement('span');
+    icons.className = 'icons';
+    window.Categories.all().forEach(function (category) {
+      if (window.Categories.has(category, channel)) { icons.appendChild(window.Categories.icon(category)); }
+    });
+    row.appendChild(icons);
     addText(row, 'group', channel.group);
   }, function () { setFocus('channels'); watch(); });
 
@@ -237,6 +249,7 @@
     groupList.set(groups, Math.max(0, indexOfGroup(key)));
     var at = groups[groupList.index].channels.indexOf(channel);
     showGroup(at < 0 ? channelIndex : at);
+    channelList.redraw();
     if (queue) { queue = groups[indexOfGroup(queue.key)]; }
     if (playing && (!queue || !queue.channels.length)) { queue = allGroup; }
     setFocus(focus);
