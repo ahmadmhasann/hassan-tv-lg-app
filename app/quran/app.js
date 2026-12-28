@@ -27,8 +27,8 @@
     keyLoadPolicy: loadPolicy(15000),
     fragLoadPolicy: loadPolicy(20000)
   };
-  // The green key is in night.js. The red key is not used.
-  var KEY = { LEFT: 37, RIGHT: 39, PLAY: 415, PAUSE: 19, STOP: 413, YELLOW: 405, BLUE: 406 };
+  // The green key is in night.js.
+  var KEY = { LEFT: 37, RIGHT: 39, PLAY: 415, PAUSE: 19, STOP: 413, RED: 403, YELLOW: 405, BLUE: 406 };
   var TEXT = {
     connecting: 'جارٍ الاتصال…',
     playing: 'بث مباشر',
@@ -183,11 +183,10 @@
 
   toggleBtn.addEventListener('click', toggle);
   refreshBtn.addEventListener('click', refresh);
-  // The only way back to the home screen: the remote's Back button just closes
-  // windows (settings.js) and night mode (night.js).
-  document.getElementById('home').addEventListener('click', function () {
-    location.replace('../index.html');
-  });
+  // The home icon and the red button go to the home screen. The remote's Back
+  // button just closes windows (settings.js) and night mode (night.js).
+  function goHome() { location.replace('../index.html'); }
+  document.getElementById('home').addEventListener('click', goHome);
 
   // Magic Remote pointer: hovering moves the focus too.
   var buttons = [toggleBtn, refreshBtn].concat(
@@ -209,6 +208,7 @@
       case KEY.PLAY: if (!wanted) { start(); } break;
       case KEY.PAUSE:
       case KEY.STOP: if (wanted) { stop(); } break;
+      case KEY.RED: goHome(); break;
       case KEY.BLUE: if (!e.repeat) { toggle(); } break;
       case KEY.YELLOW: if (!e.repeat) { refresh(); } break;
     }

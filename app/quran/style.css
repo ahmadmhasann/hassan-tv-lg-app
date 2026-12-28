@@ -113,6 +113,7 @@ button svg { flex: none; width: 40px; height: 40px; margin-left: 16px; fill: cur
 #toggle::after { background: #4a90e2; }
 #refresh::after { background: #f2c94c; }
 #night-open::after { background: #3fb950; }
+#home::after { background: #e5484d; }
 
 /* Night mode: only the clock, the current programme and the next prayer */
 .night #screen { background: #000; cursor: none; }

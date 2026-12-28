@@ -4,7 +4,7 @@
   'use strict';
 
   var MESSAGE_MS = 3000;
-  var KEY = { LEFT: 37, RIGHT: 39, BACK: 461 };
+  var KEY = { LEFT: 37, RIGHT: 39, BACK: 461, ONE: 49 };
 
   var buttons = Array.prototype.slice.call(document.querySelectorAll('nav button'));
   var messageEl = document.getElementById('message');
@@ -22,7 +22,7 @@
       if (page) {
         location.href = page;
       } else {
-        showMessage(btn.textContent.trim() + ' is coming soon');
+        showMessage(btn.querySelector('.name').textContent + ' is coming soon');
       }
     });
     // Magic Remote pointer: hovering moves the focus too.
@@ -34,6 +34,12 @@
     if (e.keyCode === KEY.BACK) {
       var tv = window.webOSSystem || window.PalmSystem;
       if (tv && tv.platformBack && !e.repeat) { tv.platformBack(); }
+      return;
+    }
+    // The number buttons open the modes in order, as shown on the buttons.
+    var numbered = buttons[e.keyCode - KEY.ONE];
+    if (numbered) {
+      if (!e.repeat) { numbered.focus(); numbered.click(); }
       return;
     }
     if (e.keyCode !== KEY.LEFT && e.keyCode !== KEY.RIGHT) { return; }
