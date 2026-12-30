@@ -1,17 +1,78 @@
-// The home screen: one button for each mode. Each mode is a page of its
-// own, with a button that returns here. The remote's Back button leaves the app.
+// The home screen: one button for each mode, and one for each of the TV's own
+// apps. Each mode is a page of its own, with a button that returns here. The
+// remote's Back button leaves the app.
 (function () {
   'use strict';
 
-  var KEY = { LEFT: 37, RIGHT: 39, BACK: 461, ONE: 49 };
+  var MESSAGE_MS = 5000;
+  var NOT_INSTALLED = -101;
+  var KEY = { LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40, BACK: 461, ZERO: 48 };
 
-  var buttons = Array.prototype.slice.call(document.querySelectorAll('nav button'));
+  function toArray(found) { return Array.prototype.slice.call(found); }
+
+  var rows = toArray(document.querySelectorAll('.row')).map(function (row) { return toArray(row.querySelectorAll('button')); });
+  var buttons = Array.prototype.concat.apply([], rows);
+  var byNumber = {};
+  buttons.forEach(function (btn) {
+    var number = btn.querySelector('.number');
+    if (number) { byNumber[number.textContent] = btn; }
+  });
+  var messageEl = document.getElementById('message');
+  var messageTimer = null;
+
+  function showMessage(text) {
+    clearTimeout(messageTimer);
+    messageEl.textContent = text;
+    messageTimer = setTimeout(function () { messageEl.textContent = ''; }, MESSAGE_MS);
+  }
+
+  // ---- The TV's own apps ----
+
+  var bridge = null; // kept, or the answer may never come
+
+  function openApp(id, name) {
+    if (!window.PalmServiceBridge) { showMessage(name + ' only opens on the TV.'); return; }
+    showMessage('Opening ' + name + '…');
+    bridge = new window.PalmServiceBridge();
+    bridge.onservicecallback = function (text) {
+      var reply = JSON.parse(text);
+      if (reply.returnValue) { return; }
+      showMessage(reply.errorCode === NOT_INSTALLED
+        ? name + ' is not installed on this TV. Get it from the TV\'s app store first.'
+        : name + ' could not be opened.');
+    };
+    bridge.call('luna://com.webos.applicationManager/launch', JSON.stringify({ id: id }));
+  }
 
   buttons.forEach(function (btn) {
-    btn.addEventListener('click', function () { location.href = btn.getAttribute('data-page'); });
+    btn.addEventListener('click', function () {
+      var app = btn.getAttribute('data-app');
+      if (app) { openApp(app, btn.querySelector('.name').textContent); } else { location.href = btn.getAttribute('data-page'); }
+    });
     // Magic Remote pointer: hovering moves the focus too.
     btn.addEventListener('mouseenter', function () { btn.focus(); });
   });
+
+  // ---- Remote ----
+
+  function moveFocus(down, along) {
+    var y = rows.findIndex(function (row) { return row.indexOf(document.activeElement) >= 0; });
+    if (y < 0) { buttons[0].focus(); return; }
+    if (along) {
+      var x = rows[y].indexOf(document.activeElement) + along;
+      rows[y][Math.max(0, Math.min(x, rows[y].length - 1))].focus();
+    } else if (rows[y + down]) {
+      nearest(rows[y + down], document.activeElement).focus();
+    }
+  }
+
+  // The button of a row that is most directly above or below another one.
+  function nearest(row, btn) {
+    function middle(el) { return el.offsetLeft + el.offsetWidth / 2; }
+    return row.reduce(function (best, other) {
+      return Math.abs(middle(other) - middle(btn)) < Math.abs(middle(best) - middle(btn)) ? other : best;
+    });
+  }
 
   document.addEventListener('keydown', function (e) {
     // appinfo.json turns off the TV's own Back handling, so pass it on here.
@@ -20,18 +81,31 @@
       if (tv && tv.platformBack && !e.repeat) { tv.platformBack(); }
       return;
     }
-    // The number buttons open the modes in order, as shown on the buttons.
-    var numbered = buttons[e.keyCode - KEY.ONE];
+    // The number buttons open the button that shows the number.
+    var numbered = byNumber[e.keyCode - KEY.ZERO];
     if (numbered) {
       if (!e.repeat) { numbered.focus(); numbered.click(); }
       return;
     }
-    if (e.keyCode !== KEY.LEFT && e.keyCode !== KEY.RIGHT) { return; }
+    switch (e.keyCode) {
+      case KEY.UP: moveFocus(-1, 0); break;
+      case KEY.DOWN: moveFocus(1, 0); break;
+      case KEY.LEFT: moveFocus(0, -1); break;
+      case KEY.RIGHT: moveFocus(0, 1); break;
+      default: return;
+    }
     e.preventDefault();
-    var index = buttons.indexOf(document.activeElement); // -1 if none has the focus
-    var next = index < 0 ? 0 : index + (e.keyCode === KEY.RIGHT ? 1 : -1);
-    buttons[Math.max(0, Math.min(next, buttons.length - 1))].focus();
   });
 
+  // ---- Clock ----
+
+  function showTime() {
+    var now = new Date();
+    document.getElementById('clock').textContent = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    document.getElementById('date').textContent = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+
+  showTime();
+  setInterval(showTime, 1000);
   buttons[0].focus();
 }());

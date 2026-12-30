@@ -7,25 +7,90 @@
   <link rel="stylesheet" href="home.css">
 </head>
 <body>
-  <h1><img src="logo.png" alt="Hassan TV"></h1>
+  <header>
+    <h1><img src="logo.png" alt="Hassan TV"></h1>
+    <div id="now"><p id="clock"></p><p id="date"></p></div>
+  </header>
   <!-- Each button opens the page in its data-page. -->
-  <nav>
-    <button type="button" data-page="quran/index.html">
+  <nav class="row" aria-label="Modes">
+    <button type="button" class="mode quran" data-page="quran/index.html">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3 4.5v14c4 0 7 .5 9 2 2-1.5 5-2 9-2v-14c-4 0-7 .5-9 2zM12 6.5v14"/></svg>
       <span class="name">Quran</span>
       <span class="number">1</span>
     </button>
-    <button type="button" data-page="live/index.html">
+    <button type="button" class="mode live" data-page="live/index.html">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h18v12H3zM8 3l4 4.5L16 3"/></svg>
       <span class="name">Live TV</span>
       <span class="number">2</span>
     </button>
-    <button type="button" data-page="playlists/index.html">
+    <button type="button" class="mode playlists" data-page="playlists/index.html">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h9M3 18h9M16 11.5v8l5.5-4z"/></svg>
       <span class="name">Playlists</span>
       <span class="number">3</span>
     </button>
   </nav>
+  <h2>Apps</h2>
+  <!-- Each button opens the TV's own app with the ID in its data-app. The icons
+       are the apps' own, 130 x 130, on a wider card in the same colour. -->
+  <nav class="row" aria-label="Apps with a number">
+    <button type="button" class="app" data-app="com.osn.go">
+      <img src="apps/osn-plus.png" alt="" style="background-color: #000000">
+      <span class="name">OSN+</span>
+      <span class="number">4</span>
+    </button>
+    <button type="button" class="app" data-app="com.apple.appletv">
+      <img src="apps/apple-tv.png" alt="" style="background-color: #000000">
+      <span class="name">Apple TV</span>
+      <span class="number">5</span>
+    </button>
+    <button type="button" class="app" data-app="webos.tod.tv">
+      <img src="apps/tod.png" alt="" style="background-color: #000000">
+      <span class="name">TOD</span>
+      <span class="number">6</span>
+    </button>
+    <button type="button" class="app" data-app="spotify-beehive">
+      <img src="apps/spotify.png" alt="" style="background-color: #191414">
+      <span class="name">Spotify</span>
+      <span class="number">7</span>
+    </button>
+    <button type="button" class="app" data-app="smarttv.spark.yango.com">
+      <img src="apps/yango-play.png" alt="" style="background-color: #a332fe">
+      <span class="name">Yango Play</span>
+      <span class="number">8</span>
+    </button>
+    <button type="button" class="app" data-app="watchit.com">
+      <img src="apps/watch-it.png" alt="" style="background-color: #0f0a05">
+      <span class="name">WATCH IT</span>
+      <span class="number">9</span>
+    </button>
+  </nav>
+  <nav class="row" aria-label="More apps">
+    <button type="button" class="app" data-app="netflix">
+      <img src="apps/netflix.png" alt="" style="background-color: #ffffff">
+      <span class="name">Netflix</span>
+    </button>
+    <button type="button" class="app" data-app="com.disney.disneyplus-prod">
+      <img src="apps/disney-plus.png" alt="" style="background-color: #054553">
+      <span class="name">Disney+</span>
+    </button>
+    <button type="button" class="app" data-app="amazon">
+      <img src="apps/prime-video.png" alt="" style="background-color: #0578ff">
+      <span class="name">Prime Video</span>
+    </button>
+    <button type="button" class="app" data-app="net.mbc.shahid-lgapp">
+      <img src="apps/shahid.png" alt="" style="background-color: #181d25">
+      <span class="name">Shahid</span>
+    </button>
+    <button type="button" class="app" data-app="youtube.leanback.v4">
+      <img src="apps/youtube.png" alt="" style="background-color: #ffffff">
+      <span class="name">YouTube</span>
+    </button>
+    <button type="button" class="app" data-app="com.webos.app.browser">
+      <img src="apps/web-browser.svg" alt="" style="background-color: #1667d9">
+      <span class="name">Web Browser</span>
+    </button>
+  </nav>
+  <p id="message" role="status"></p>
   <script src="home.js"></script>
 </body>
 </html>

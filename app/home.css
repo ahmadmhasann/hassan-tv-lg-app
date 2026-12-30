@@ -1,32 +1,61 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { width: 100%; height: 100%; overflow: hidden; }
 body {
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  background: linear-gradient(150deg, #020a38 0%, #03021c 45%, #03021c 65%, #1c0555 100%);
-  color: #fff; font-family: "LG Smart UI", "Noto Sans", sans-serif;
+  padding: 40px 96px 0; color: #fff; font-family: "LG Smart UI", "Noto Sans", sans-serif;
+  background:
+    radial-gradient(1100px 800px at 8% 0%, rgba(0, 119, 230, 0.35), transparent 70%),
+    radial-gradient(1200px 900px at 100% 100%, rgba(130, 40, 220, 0.4), transparent 70%),
+    #03021c;
 }
-h1 img { display: block; height: 440px; }
-nav { display: flex; margin-top: 72px; }
+header { display: flex; justify-content: space-between; align-items: center; height: 140px; margin-bottom: 32px; }
+h1 img { display: block; height: 140px; }
+#now { text-align: right; }
+#clock { font-size: 68px; font-weight: bold; line-height: 1.1; font-variant-numeric: tabular-nums; }
+#date { font-size: 32px; color: #c9c8ea; }
+h2 { margin: 30px 0 16px; font-size: 34px; color: #c9c8ea; }
+
+.row { display: flex; justify-content: space-between; }
 button {
-  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  width: 440px; height: 300px; margin: 0 28px;
-  border: 4px solid #2b2a66; border-radius: 32px; background: #0d0c38;
-  color: #fff; font: inherit; font-size: 48px; font-weight: bold; cursor: pointer;
-  transition: transform 0.15s;
+  position: relative; width: 556px; overflow: hidden; background: none;
+  border: 4px solid rgba(255, 255, 255, 0.1); border-radius: 36px;
+  background-origin: border-box; /* the gradients go under the border */
+  color: #fff; font: inherit; font-weight: bold; text-align: left; cursor: pointer; outline: none;
+  transition: transform 0.18s ease-out;
 }
-button svg {
-  width: 104px; height: 104px; margin-bottom: 24px;
-  fill: none; stroke: #19c8ff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+button:focus { border-color: #fff; transform: scale(1.05); z-index: 1; }
+
+/* ---- The modes: a large icon and the name ---- */
+.mode { height: 300px; }
+.mode svg {
+  position: absolute; right: 36px; top: 28px; width: 180px; height: 180px; opacity: 0.5;
+  fill: none; stroke: #fff; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round;
+  transition: opacity 0.18s;
 }
-button:focus {
-  outline: none; border-color: #fff; transform: scale(1.06);
-  background: linear-gradient(120deg, #0077e6, #6a1fe0 60%, #b32be0);
+.mode:focus svg { opacity: 1; }
+.mode .name { position: absolute; left: 40px; bottom: 20px; font-size: 60px; }
+.quran { background-image: linear-gradient(135deg, #12a37a, #06382f); }
+.quran:focus { box-shadow: 0 16px 70px rgba(18, 163, 122, 0.6); }
+.live { background-image: linear-gradient(135deg, #0a84ff, #0b1f6b); }
+.live:focus { box-shadow: 0 16px 70px rgba(10, 132, 255, 0.6); }
+.playlists { background-image: linear-gradient(135deg, #b32be0, #3a0d75); }
+.playlists:focus { box-shadow: 0 16px 70px rgba(179, 43, 224, 0.6); }
+
+/* ---- The TV's own apps: a card with the name under it ---- */
+.app { width: 268px; margin-bottom: 18px; border: 0; border-radius: 0; overflow: visible; text-align: center; }
+.app:focus { transform: scale(1.08); }
+.app img {
+  display: block; width: 100%; height: 138px; object-fit: contain;
+  border: 4px solid rgba(255, 255, 255, 0.12); border-radius: 28px;
 }
-button:focus svg { stroke: #fff; }
+.app:focus img { border-color: #fff; box-shadow: 0 12px 50px rgba(90, 120, 255, 0.6); }
+.app .name { display: block; margin-top: 8px; font-size: 24px; line-height: 32px; font-weight: normal; color: #c9c8ea; white-space: nowrap; }
+.app:focus .name { color: #fff; }
+
 /* The remote's number button that does the same */
 .number {
-  position: absolute; top: 20px; left: 20px; width: 60px; height: 60px;
-  border: 3px solid currentColor; border-radius: 16px;
-  font-size: 34px; line-height: 54px; text-align: center; color: #c9c8ea;
+  position: absolute; top: 24px; left: 28px; width: 52px; height: 52px; border-radius: 26px;
+  background: rgba(255, 255, 255, 0.18); font-size: 30px; line-height: 52px; text-align: center;
 }
-button:focus .number { color: #fff; }
+button:focus .number { background: #fff; color: #03021c; }
+.app .number { top: -10px; left: -10px; width: 42px; height: 42px; border-radius: 21px; background: #35346f; font-size: 25px; line-height: 42px; }
+#message { height: 44px; margin-top: 0; font-size: 32px; line-height: 44px; text-align: center; color: #c9c8ea; }
