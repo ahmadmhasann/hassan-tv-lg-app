@@ -6,6 +6,7 @@
 
   var ADDRESS = 'ws://127.0.0.1:3000/';
   var STORE_KEY = 'remoteKey';  // what the TV gives once it is allowed
+  var YELLOW = 405;
   var ANSWER_MS = 8000;
   var ALLOW_MS = 60000;         // while the TV's question is on screen
   var MESSAGE_MS = 8000;
@@ -109,4 +110,7 @@
     }, true);
   });
   button.addEventListener('click', turnOff);
+  document.addEventListener('keydown', function (e) {
+    if (e.keyCode === YELLOW && !e.repeat) { turnOff(); }
+  });
 }());

@@ -6,7 +6,7 @@
   var THEME_KEY = 'theme'; // also read in index.html
   var CLIENT = 'org.hassantv.app.' + Date.now(); // new for every launch
   var POWER = 'luna://com.webos.service.tvpower/power/';
-  var KEY = { ESC: 27, LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40, BACK: 461 };
+  var KEY = { ESC: 27, LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40, BLUE: 406, BACK: 461 };
   var TEXT = {
     on: 'تظهر شاشة التوقف بعد فترة من عدم استخدام جهاز التحكم.',
     off: 'تبقى شاشة التطبيق ظاهرة دائمًا.'
@@ -144,6 +144,7 @@
 
   // While open, the arrows move inside the window only.
   document.addEventListener('keydown', function (e) {
+    if (e.keyCode === KEY.BLUE && !e.repeat && !document.body.classList.contains('night')) { open(); return; }
     if (!isOpen()) { return; }
     switch (e.keyCode) {
       case KEY.ESC:

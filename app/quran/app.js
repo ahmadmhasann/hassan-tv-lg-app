@@ -50,8 +50,8 @@
     keyLoadPolicy: loadPolicy(15000),
     fragLoadPolicy: loadPolicy(20000)
   };
-  // The green key is in night.js.
-  var KEY = { LEFT: 37, RIGHT: 39, PLAY: 415, PAUSE: 19, STOP: 413, RED: 403, YELLOW: 405, BLUE: 406 };
+  // The other colour keys are in night.js, screenoff.js and settings.js.
+  var KEY = { OK: 13, ZERO: 48, PAD_ZERO: 96, LEFT: 37, RIGHT: 39, PLAY: 415, PAUSE: 19, STOP: 413, RED: 403 };
   var TEXT = {
     connecting: 'جارٍ الاتصال…',
     playing: 'بث مباشر',
@@ -65,7 +65,7 @@
   var statusText = document.getElementById('status-text');
   var toggleBtn = document.getElementById('toggle');
   var toggleText = document.getElementById('toggle-text');
-  var refreshBtn = document.getElementById('refresh');
+  var refreshBtn = document.getElementById('refresh'); // not in index.html now
 
   var wanted = false;      // the listener wants sound
   var hls = null;
@@ -205,14 +205,16 @@
   });
 
   toggleBtn.addEventListener('click', toggle);
-  refreshBtn.addEventListener('click', refresh);
+  // Holding the OK that opened this screen must not stop the radio.
+  toggleBtn.addEventListener('keydown', function (e) { if (e.repeat && e.keyCode === KEY.OK) { e.preventDefault(); } });
+  if (refreshBtn) { refreshBtn.addEventListener('click', refresh); }
   // The home icon and the red button go to the home screen. The remote's Back
   // button just closes windows (settings.js) and night mode (night.js).
   function goHome() { location.replace('../index.html'); }
   document.getElementById('home').addEventListener('click', goHome);
 
   // Magic Remote pointer: hovering moves the focus too.
-  var buttons = [toggleBtn, refreshBtn].concat(
+  var buttons = [toggleBtn].concat(refreshBtn || [],
     Array.prototype.slice.call(document.querySelectorAll('.icon-button')));
   buttons.forEach(function (btn) {
     btn.addEventListener('mouseenter', function () { btn.focus(); });
@@ -231,13 +233,13 @@
       case KEY.PLAY: if (!wanted) { start(); } break;
       case KEY.PAUSE:
       case KEY.STOP: if (wanted) { stop(); } break;
+      case KEY.ZERO:
+      case KEY.PAD_ZERO: if (!e.repeat) { toggle(); } break;
       case KEY.RED: goHome(); break;
-      case KEY.BLUE: if (!e.repeat) { toggle(); } break;
-      case KEY.YELLOW: if (!e.repeat) { refresh(); } break;
     }
   });
 
-  refreshBtn.focus();
+  toggleBtn.focus();
   render('connecting');
   window.StreamService.connect();
   start();

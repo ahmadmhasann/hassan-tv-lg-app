@@ -8,7 +8,7 @@ An LG webOS TV app with three modes on its home screen, and two rows of buttons 
 | Live TV | Plays the channels of an M3U playlist, in `app/live/` |
 | Playlists | Plays any M3U playlists the user adds, in `app/playlists/` |
 
-On the remote, the arrows move between the buttons and OK opens one. The coloured buttons open the modes: green for Quran, yellow for Live TV, blue for Playlists. The number buttons open the apps that show them: 1 for OSN+, 2 for Apple TV, 3 for TOD, 4 for Shahid, 5 for Yango Play, 6 for WATCH IT, 7 for Spotify, 8 for YouTube, 9 for the web browser. The home icon, or the red button anywhere, returns to the home screen; in Quran, Back only closes the settings or night mode. On the home screen, Back leaves the app.
+On the remote, the arrows move between the buttons and OK opens one. The coloured buttons open the modes: green for Quran, yellow for Live TV, blue for Playlists. The number buttons open the apps that show them: 1 for OSN+, 2 for Apple TV, 3 for TOD, 4 for Shahid, 5 for Yango Play, 6 for WATCH IT, 7 for Spotify, 8 for YouTube, 9 for the web browser. The home icon, or the red button anywhere, returns to the home screen; in Quran, Back only closes the settings or night mode, green opens night mode, yellow turns the screen off, blue opens the settings, and 0 stops or starts the radio. On the home screen, Back leaves the app.
 
 ## Install on the TV
 
