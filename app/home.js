@@ -144,10 +144,74 @@
 
   // ---- Clock ----
 
+  var $ = function (id) { return document.getElementById(id); };
+  var shown = '';
+
+  // 60 lights in the logo's colours, from blue through violet to pink
+  var lights = [];
+  for (var n = 0; n < 60; n++) {
+    var light = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    light.setAttribute('y1', -63);
+    light.setAttribute('y2', n % 5 ? -68 : -73);
+    light.setAttribute('transform', 'rotate(' + n * 6 + ')');
+    light.setAttribute('stroke', 'hsl(' + (190 + n * 2.2) + ', 100%, 66%)');
+    $('seconds').appendChild(light);
+    lights.push(light);
+  }
+
+  function showSeconds(seconds) {
+    lights.forEach(function (light, i) {
+      light.setAttribute('class', i === seconds ? 'lit last' : i < seconds ? 'lit' : '');
+    });
+  }
+
+  // The sun crosses from 6:00 to 18:00, and the moon from 18:00 to 6:00.
+  function showSky(hour) {
+    var isDay = hour >= 6 && hour < 18;
+    var angle = Math.PI * ((hour + 18) % 12) / 12;
+    var place = 'translate(' + (-36 * Math.cos(angle)).toFixed(1) + ' ' + (20 - 46 * Math.sin(angle)).toFixed(1) + ')';
+    var sky = hour < 5 || hour >= 19 ? 'night' : hour < 7 ? 'dawn' : hour < 17 ? 'day' : 'dusk';
+    $('sky').setAttribute('class', sky);
+    $('air').setAttribute('fill', 'url(#' + sky + ')');
+    $('sun').style.display = isDay ? '' : 'none';
+    $('moon').style.display = isDay ? 'none' : '';
+    $(isDay ? 'sun' : 'moon').setAttribute('transform', place);
+  }
+
+  function glyph(character, className) {
+    var i = document.createElement('i');
+    i.textContent = character;
+    i.className = className;
+    return i;
+  }
+
+  function showDigits(time) {
+    var box = $('digits');
+    var roll = shown.length === time.length;
+    if (!roll) { box.textContent = ''; }
+    time.split('').forEach(function (character, i) {
+      if (!roll) { box.appendChild(document.createElement('span')).appendChild(glyph(character, '')); return; }
+      if (character === shown[i]) { return; }
+      var place = box.children[i];
+      place.textContent = '';
+      place.appendChild(glyph(shown[i], 'out'));
+      place.appendChild(glyph(character, 'in'));
+    });
+    shown = time;
+  }
+
   function showTime() {
     var now = new Date();
-    document.getElementById('clock').textContent = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-    document.getElementById('date').textContent = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+    var hour = now.getHours();
+    var minutes = now.getMinutes();
+    var time = (hour % 12 || 12) + ':' + (minutes < 10 ? '0' : '') + minutes;
+    showSeconds(now.getSeconds());
+    if (time === shown) { return; }
+    showDigits(time);
+    showSky(hour + minutes / 60);
+    $('half').textContent = hour < 12 ? 'AM' : 'PM';
+    $('weekday').textContent = now.toLocaleDateString('en-GB', { weekday: 'long' });
+    $('day-month').textContent = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
   }
 
   showTime();
