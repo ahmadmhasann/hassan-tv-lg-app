@@ -7,90 +7,112 @@
   <link rel="stylesheet" href="home.css">
 </head>
 <body>
+  <canvas id="aurora" aria-hidden="true"></canvas>
   <header>
     <h1><img src="logo.png" alt="Hassan TV"></h1>
     <div id="now"><p id="clock"></p><p id="date"></p></div>
   </header>
-  <!-- Each button opens the page in its data-page. -->
+  <!-- Each button opens the page in its data-page. data-colors are what the
+       background takes when the button is selected. -->
   <nav class="row" aria-label="Modes">
-    <button type="button" class="mode quran" data-page="quran/index.html">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3 4.5v14c4 0 7 .5 9 2 2-1.5 5-2 9-2v-14c-4 0-7 .5-9 2zM12 6.5v14"/></svg>
-      <span class="name">Quran</span>
+    <button type="button" class="mode quran" data-page="quran/index.html" data-colors="#0fe09a #0d86d8">
+      <span class="face">
+        <svg class="art" viewBox="-200 -200 400 400" aria-hidden="true">
+          <g class="turn"><circle r="190"/><circle r="164"/><path d="M0.0 -164.0L151.5 62.8L-116.0 116.0L-62.8 -151.5L164.0 0.0L-62.8 151.5L-116.0 -116.0L151.5 -62.8L0.0 164.0L-151.5 -62.8L116.0 -116.0L62.8 151.5L-164.0 0.0L62.8 -151.5L116.0 116.0L-151.5 62.8z"/><path d="M0 -92C16 -112 16 -138 0 -158C-16 -138 -16 -112 0 -92z" transform="rotate(0)"/><path d="M0 -92C16 -112 16 -138 0 -158C-16 -138 -16 -112 0 -92z" transform="rotate(22.5)"/><path d="M0 -92C16 -112 16 -138 0 -158C-16 -138 -16 -112 0 -92z" transform="rotate(45)"/><path d="M0 -92C16 -112 16 -138 0 -158C-16 -138 -16 -112 0 -92z" transform="rotate(67.5)"/><path d="M0 -92C16 -112 16 -138 0 -158C-16 -138 -16 -112 0 -92z" transform="rotate(90)"/><path d="M0 -92C16 -112 16 -138 0 -158C-16 -138 -16 -112 0 -92z" transform="rotate(112.5)"/><path d="M0 -92C16 -112 16 -138 0 -158C-16 -138 -16 -112 0 -92z" transform="rotate(135)"/><path d="M0 -92C16 -112 16 -138 0 -158C-16 -138 -16 -112 0 -92z" transform="rotate(157.5)"/><path d="M0 -92C16 -112 16 -138 0 -158C-16 -138 -16 -112 0 -92z" transform="rotate(180)"/><path d="M0 -92C16 -112 16 -138 0 -158C-16 -138 -16 -112 0 -92z" transform="rotate(202.5)"/><path d="M0 -92C16 -112 16 -138 0 -158C-16 -138 -16 -112 0 -92z" transform="rotate(225)"/><path d="M0 -92C16 -112 16 -138 0 -158C-16 -138 -16 -112 0 -92z" transform="rotate(247.5)"/><path d="M0 -92C16 -112 16 -138 0 -158C-16 -138 -16 -112 0 -92z" transform="rotate(270)"/><path d="M0 -92C16 -112 16 -138 0 -158C-16 -138 -16 -112 0 -92z" transform="rotate(292.5)"/><path d="M0 -92C16 -112 16 -138 0 -158C-16 -138 -16 -112 0 -92z" transform="rotate(315)"/><path d="M0 -92C16 -112 16 -138 0 -158C-16 -138 -16 -112 0 -92z" transform="rotate(337.5)"/></g>
+          <g class="turn-back"><path d="M0.0 -90.0L63.6 63.6L-90.0 0.0L63.6 -63.6L0.0 90.0L-63.6 -63.6L90.0 0.0L-63.6 63.6zM34.4 -83.1L34.4 83.1L-83.1 -34.4L83.1 -34.4L-34.4 83.1L-34.4 -83.1L83.1 34.4L-83.1 34.4z"/><path d="M0.0 -90.0L63.6 63.6L-90.0 0.0L63.6 -63.6L0.0 90.0L-63.6 -63.6L90.0 0.0L-63.6 63.6z"/><path class="solid" d="M0.0 -40.0L7.7 -18.5L28.3 -28.3L18.5 -7.7L40.0 0.0L18.5 7.7L28.3 28.3L7.7 18.5L0.0 40.0L-7.7 18.5L-28.3 28.3L-18.5 7.7L-40.0 0.0L-18.5 -7.7L-28.3 -28.3L-7.7 -18.5z"/></g>
+        </svg>
+        <span class="name">Quran</span>
+        <span class="about" dir="auto">إذاعة القرآن الكريم</span>
+      </span>
       <span class="number">1</span>
     </button>
-    <button type="button" class="mode live" data-page="live/index.html">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h18v12H3zM8 3l4 4.5L16 3"/></svg>
-      <span class="name">Live TV</span>
+    <button type="button" class="mode live" data-page="live/index.html" data-colors="#19c8ff #2f4dff">
+      <span class="face">
+        <svg class="art" viewBox="-200 -200 400 400" aria-hidden="true">
+          <circle class="wave" r="70"/><circle class="wave" r="70"/><circle class="wave" r="70"/>
+          <circle class="glow" r="58"/><path class="solid" d="M-16 -26L30 0L-16 26z"/>
+        </svg>
+        <span class="name">Live TV</span>
+        <span class="about" dir="auto">Your channels</span>
+      </span>
       <span class="number">2</span>
     </button>
-    <button type="button" class="mode playlists" data-page="playlists/index.html">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h9M3 18h9M16 11.5v8l5.5-4z"/></svg>
-      <span class="name">Playlists</span>
+    <button type="button" class="mode playlists" data-page="playlists/index.html" data-colors="#ff3fa8 #7a2bff">
+      <span class="face">
+        <svg class="art" viewBox="-200 -200 400 400" aria-hidden="true">
+          <g class="cover left"><rect x="-75" y="-95" width="150" height="190" rx="22"/></g>
+          <g class="cover right"><rect x="-75" y="-95" width="150" height="190" rx="22"/></g>
+          <g class="cover front"><rect x="-85" y="-105" width="170" height="210" rx="24"/><path class="bars" d="M-45 40V-5M-15 40V-50M15 40V-20M45 40V-65"/></g>
+        </svg>
+        <span class="name">Playlists</span>
+        <span class="about" dir="auto">Music, recitations, videos</span>
+      </span>
       <span class="number">3</span>
     </button>
   </nav>
-  <h2>Apps</h2>
   <!-- Each button opens the TV's own app with the ID in its data-app. The icons
        are the apps' own, 130 x 130, on a wider card in the same colour. -->
   <nav class="row" aria-label="Apps with a number">
-    <button type="button" class="app" data-app="com.osn.go">
+    <button type="button" class="app" data-app="com.osn.go" data-colors="#ff1fc7 #3a22c8" style="--glow: #ff1fc7">
       <img src="apps/osn-plus.png" alt="" style="background-color: #000000">
       <span class="name">OSN+</span>
       <span class="number">4</span>
     </button>
-    <button type="button" class="app" data-app="com.apple.appletv">
+    <button type="button" class="app" data-app="com.apple.appletv" data-colors="#a9b8ff #3a22c8" style="--glow: #a9b8ff">
       <img src="apps/apple-tv.png" alt="" style="background-color: #000000">
       <span class="name">Apple TV</span>
       <span class="number">5</span>
     </button>
-    <button type="button" class="app" data-app="webos.tod.tv">
+    <button type="button" class="app" data-app="webos.tod.tv" data-colors="#ffb81c #3a22c8" style="--glow: #ffb81c">
       <img src="apps/tod.png" alt="" style="background-color: #000000">
       <span class="name">TOD</span>
       <span class="number">6</span>
     </button>
-    <button type="button" class="app" data-app="spotify-beehive">
+    <button type="button" class="app" data-app="spotify-beehive" data-colors="#1ed760 #3a22c8" style="--glow: #1ed760">
       <img src="apps/spotify.png" alt="" style="background-color: #191414">
       <span class="name">Spotify</span>
       <span class="number">7</span>
     </button>
-    <button type="button" class="app" data-app="smarttv.spark.yango.com">
+    <button type="button" class="app" data-app="smarttv.spark.yango.com" data-colors="#a332fe #3a22c8" style="--glow: #a332fe">
       <img src="apps/yango-play.png" alt="" style="background-color: #a332fe">
       <span class="name">Yango Play</span>
       <span class="number">8</span>
     </button>
-    <button type="button" class="app" data-app="watchit.com">
+    <button type="button" class="app" data-app="watchit.com" data-colors="#e0a526 #3a22c8" style="--glow: #e0a526">
       <img src="apps/watch-it.png" alt="" style="background-color: #0f0a05">
       <span class="name">WATCH IT</span>
       <span class="number">9</span>
     </button>
   </nav>
   <nav class="row" aria-label="More apps">
-    <button type="button" class="app" data-app="netflix">
+    <button type="button" class="app" data-app="netflix" data-colors="#ff1f2d #3a22c8" style="--glow: #ff1f2d">
       <img src="apps/netflix.png" alt="" style="background-color: #ffffff">
       <span class="name">Netflix</span>
     </button>
-    <button type="button" class="app" data-app="com.disney.disneyplus-prod">
+    <button type="button" class="app" data-app="com.disney.disneyplus-prod" data-colors="#19c3d6 #3a22c8" style="--glow: #19c3d6">
       <img src="apps/disney-plus.png" alt="" style="background-color: #054553">
       <span class="name">Disney+</span>
     </button>
-    <button type="button" class="app" data-app="amazon">
+    <button type="button" class="app" data-app="amazon" data-colors="#1a86ff #3a22c8" style="--glow: #1a86ff">
       <img src="apps/prime-video.png" alt="" style="background-color: #0578ff">
       <span class="name">Prime Video</span>
     </button>
-    <button type="button" class="app" data-app="net.mbc.shahid-lgapp">
+    <button type="button" class="app" data-app="net.mbc.shahid-lgapp" data-colors="#12d18e #3a22c8" style="--glow: #12d18e">
       <img src="apps/shahid.png" alt="" style="background-color: #181d25">
       <span class="name">Shahid</span>
     </button>
-    <button type="button" class="app" data-app="youtube.leanback.v4">
+    <button type="button" class="app" data-app="youtube.leanback.v4" data-colors="#ff2020 #3a22c8" style="--glow: #ff2020">
       <img src="apps/youtube.png" alt="" style="background-color: #ffffff">
       <span class="name">YouTube</span>
     </button>
-    <button type="button" class="app" data-app="com.webos.app.browser">
+    <button type="button" class="app" data-app="com.webos.app.browser" data-colors="#3b8cff #3a22c8" style="--glow: #3b8cff">
       <img src="apps/web-browser.svg" alt="" style="background-color: #1667d9">
       <span class="name">Web Browser</span>
     </button>
   </nav>
   <p id="message" role="status"></p>
+  <div id="opening" aria-hidden="true"></div>
+  <script src="aurora.js"></script>
   <script src="home.js"></script>
 </body>
 </html>

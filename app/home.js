@@ -5,6 +5,7 @@
   'use strict';
 
   var MESSAGE_MS = 5000;
+  var OPENING_MS = 380; // as long as the animation in home.css
   var NOT_INSTALLED = -101;
   var KEY = { LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40, BACK: 461, ZERO: 48 };
 
@@ -44,10 +45,49 @@
     bridge.call('luna://com.webos.applicationManager/launch', JSON.stringify({ id: id }));
   }
 
+  // ---- The modes ----
+
+  // The colour of the button fills the screen, and then the page opens.
+  var opening = document.getElementById('opening');
+  var openingTimer = null;
+
+  function openPage(btn) {
+    if (openingTimer) { return; }
+    var box = btn.getBoundingClientRect();
+    opening.style.left = box.left + box.width / 2 + 'px';
+    opening.style.top = box.top + box.height / 2 + 'px';
+    opening.style.backgroundColor = colorsOf(btn)[0];
+    opening.className = 'on';
+    openingTimer = setTimeout(function () { location.href = btn.getAttribute('data-page'); }, OPENING_MS);
+  }
+
+  function colorsOf(btn) { return btn.getAttribute('data-colors').split(' '); }
+
+  // The browser may show this page again as it was left.
+  window.addEventListener('pageshow', function () {
+    clearTimeout(openingTimer);
+    openingTimer = null;
+    opening.className = '';
+  });
+
+  // What was on last, where it is known.
+  function tellLast() {
+    function read(key) {
+      try { return JSON.parse(localStorage.getItem(key)) || {}; } catch (err) { return {}; }
+    }
+    var channels = read('liveCloud').channels || {};
+    var channel = channels[read('liveLastChannel').id] || {};
+    var item = read('playlistsLast');
+    if (channel.name) { document.querySelector('.live .about').textContent = channel.name; }
+    if (item.name) { document.querySelector('.playlists .about').textContent = item.name + (item.itemGroup ? ' · ' + item.itemGroup : ''); }
+  }
+  tellLast();
+
   buttons.forEach(function (btn) {
+    btn.addEventListener('focus', function () { window.Aurora.tint.apply(null, colorsOf(btn)); });
     btn.addEventListener('click', function () {
       var app = btn.getAttribute('data-app');
-      if (app) { openApp(app, btn.querySelector('.name').textContent); } else { location.href = btn.getAttribute('data-page'); }
+      if (app) { openApp(app, btn.querySelector('.name').textContent); } else { openPage(btn); }
     });
     // Magic Remote pointer: hovering moves the focus too.
     btn.addEventListener('mouseenter', function () { btn.focus(); });

@@ -84,6 +84,7 @@ The arrow keys and Enter act as the remote.
 | File | Purpose |
 |---|---|
 | `app/index.html`, `app/home.css`, `app/home.js` | The home screen |
+| `app/aurora.js` | The moving light behind the home screen, which takes the colours in the selected button's `data-colors` |
 | `app/quran/` | The Quran mode, copied from the Quran Radio project |
 | `app/live/live.js` | The Live TV lists, full screen and remote keys |
 | `app/live/playlist.js` | Downloads and reads the playlist |
