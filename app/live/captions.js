@@ -1,6 +1,7 @@
 // Shows the subtitles that a channel sends. The TV's own player does not give
 // them to the app, so with subtitles on, player.js uses hls.js, which reads them
-// into the video's text tracks.
+// into the video's text tracks. No button turns them on for now: one can call
+// Captions.toggle().
 (function () {
   'use strict';
 
@@ -12,7 +13,6 @@
   var video = document.getElementById('player');
   var textEl = document.getElementById('captions');
   var noteEl = document.getElementById('captions-note');
-  var stateEl = document.getElementById('banner-captions');
 
   var on = localStorage.getItem(STORE_KEY) === 'on';
   var playingSince = 0; // 0 while not playing
@@ -65,15 +65,12 @@
     }
   }
 
-  function render() { stateEl.textContent = on ? 'Subtitles on' : 'Subtitles off'; }
-
   function toggle() {
     on = !on;
     localStorage.setItem(STORE_KEY, on ? 'on' : 'off');
     found = false;
     if (playingSince) { playingSince = Date.now(); }
     show([]);
-    render();
     note(on ? 'Subtitles on' : 'Subtitles off');
     window.Player.useCaptions(on);
   }
@@ -85,7 +82,6 @@
     show([]);
   }
 
-  render();
   window.Player.useCaptions(on);
   setInterval(tick, TICK_MS);
 

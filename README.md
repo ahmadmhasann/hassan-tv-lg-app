@@ -38,7 +38,7 @@ The green button or the search icon finds channels and categories by name: the c
 
 Your own categories come right after "All channels", each with an icon. A channel shows the icons of the categories it is in. There are eight to begin with: Favorites, Entertainment, News, Kids, Music, Quran, Global and Sports. The yellow button puts a channel in them, from the list or in full screen. In your own categories, the blue button moves the selected channel: Up and Down move it, OK saves and Back cancels. On one of the playlist's groups, the yellow button stars it: starred groups come right after your own categories. The settings icon is for adding, renaming and deleting them. They are kept on the TV, and in the cloud if you want.
 
-In full screen, the blue button turns subtitles on and off. They only show on channels that send them (captions in the video). With subtitles on, channels play through hls.js instead of the TV's own player, which does not give the app any subtitles.
+In full screen, the blue button refreshes the channel: it connects to it again, for when the picture or sound has a problem.
 
 ## Playlists
 
@@ -96,7 +96,7 @@ The arrow keys and Enter act as the remote.
 | `app/live/cloud.local.js` | The address and key of the cloud copy; not in git |
 | `app/live/dialogs.js` | The settings window, and choosing a channel's categories |
 | `app/live/player.js` | Plays a channel and reconnects |
-| `app/live/captions.js` | Shows the subtitles a channel sends |
+| `app/live/captions.js` | Shows the subtitles a channel sends (no button turns them on for now) |
 | `app/live/lib/` | The full version of hls.js, which reads subtitles, and its license |
 | `app/playlists/playlists.js` | A playlist's lists, full screen and remote keys |
 | `app/playlists/chooser.js` | Choosing, adding and changing playlists |

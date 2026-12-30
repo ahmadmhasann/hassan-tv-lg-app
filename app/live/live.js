@@ -560,7 +560,7 @@
     if (e.keyCode === KEY.YELLOW) { pick(); return; }
     if (e.keyCode === KEY.BLUE) {
       if (e.repeat) { return; }
-      if (browser.hidden) { window.Captions.toggle(); } else { startMove(); }
+      if (browser.hidden) { play(playing); } else { startMove(); } // full screen: connect again
       return;
     }
     if (e.keyCode === KEY.GREEN) { e.preventDefault(); openSearch(); return; }

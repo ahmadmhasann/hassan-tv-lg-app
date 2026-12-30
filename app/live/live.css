@@ -58,9 +58,9 @@ button.icon.focused, .focused li.selected { border-color: #fff; background: line
 #banner-title { display: flex; font-size: 48px; font-weight: bold; }
 #banner-number { flex: none; margin-right: 28px; color: #19c8ff; }
 #banner-name { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* The remote's blue button turns them on and off */
-#banner-captions { position: absolute; right: 40px; bottom: 28px; padding-left: 60px; font-size: 28px; line-height: 44px; color: #c9c8ea; }
-#banner-captions::before { content: ""; position: absolute; left: 0; top: 50%; width: 40px; height: 6px; margin-top: -3px; border-radius: 3px; background: #4a90e2; }
+/* The remote's blue button connects to the channel again */
+#banner-refresh { position: absolute; right: 40px; bottom: 28px; padding-left: 60px; font-size: 28px; line-height: 44px; color: #c9c8ea; }
+#banner-refresh::before { content: ""; position: absolute; left: 0; top: 50%; width: 40px; height: 6px; margin-top: -3px; border-radius: 3px; background: #4a90e2; }
 /* The channel's subtitles, above the banner while that is shown */
 #captions { position: fixed; left: 160px; right: 160px; bottom: 80px; text-align: center; }
 #banner:not([hidden]) + #captions { bottom: 270px; }
