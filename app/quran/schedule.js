@@ -31,6 +31,14 @@
     return (m[1] % 12) * 60 + Number(m[2]) + (m[3].toUpperCase() === 'PM' ? 720 : 0);
   }
 
+  function timeText(ms) {
+    var date = new Date(ms);
+    var h = date.getUTCHours();
+    var m = date.getUTCMinutes();
+    var hour = h % 12 || 12;
+    return (hour < 10 ? '0' : '') + hour + ':' + (m < 10 ? '0' : '') + m + (h < 12 ? ' AM' : ' PM');
+  }
+
   // The list starts around 1 AM and ends after midnight, so a time earlier than
   // the one before it belongs to the next calendar day.
   function parse(items, day) {
@@ -50,8 +58,12 @@
         title: item.title.trim()
       };
     });
+    // The station is never off air, but its end times have mistakes that leave
+    // gaps. So a programme lasts until the next one starts.
     result.forEach(function (p, i) {
-      if (result[i + 1]) { p.end = Math.min(p.end, result[i + 1].start); }
+      if (!result[i + 1] || result[i + 1].start <= p.start) { return; }
+      p.end = result[i + 1].start;
+      p.to = timeText(p.end - MINUTE);
     });
     return result;
   }
