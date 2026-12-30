@@ -57,7 +57,7 @@
     }).join(':');
   }
 
-  // Night mode shows whole minutes, rounded up, as its clock has no seconds.
+  // Night mode shows whole minutes, rounded up.
   function countdownHtml(ms) {
     return 'متبقي <span class="exact">' + countdownText(ms) + '</span>' +
       '<span class="rounded">' + countdownText(Math.ceil(ms / MINUTE) * MINUTE).slice(0, 5) + '</span>';

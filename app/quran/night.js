@@ -18,6 +18,7 @@
   ];
   var hourHand = document.getElementById('night-hour');
   var minuteHand = document.getElementById('night-minute');
+  var secondHand = document.getElementById('night-second');
   var x = 0;
   var y = 0;
   var copyTimer = null;
@@ -37,6 +38,8 @@
     var minutes = now.getUTCHours() % 12 * 60 + now.getUTCMinutes();
     hourHand.setAttribute('transform', 'rotate(' + minutes / 2 + ')');
     minuteHand.setAttribute('transform', 'rotate(' + minutes % 60 * 6 + ')');
+    secondHand.setAttribute('transform', 'rotate(' + now.getUTCSeconds() * 6 + ')');
+    copyTimer = setTimeout(copy, 1000 - Date.now() % 1000); // as each second starts
   }
 
   function place() {
@@ -64,12 +67,11 @@
     document.body.classList.add('night');
     copy();
     place();
-    copyTimer = setInterval(copy, 1000);
     moveTimer = setInterval(move, MOVE_MS);
   }
 
   function turnOff() {
-    clearInterval(copyTimer);
+    clearTimeout(copyTimer);
     clearInterval(moveTimer);
     clearTimeout(fadeTimer);
     block.classList.remove('shown');
