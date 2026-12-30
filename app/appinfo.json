@@ -1,10 +1,10 @@
 {
   "id": "org.hassantv.app",
-  "version": "0.24.1",
+  "version": "0.24.2",
   "vendor": "Personal",
   "type": "web",
   "main": "index.html",
-  "title": "Hassan",
+  "title": "Hassan TV",
   "icon": "hassan-tv-80.png",
   "largeIcon": "hassan-tv-130.png",
   "iconColor": "#03021c",

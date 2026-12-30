@@ -1,4 +1,4 @@
-# Hassan for LG TV
+# Hassan TV for LG TVs
 
 An LG webOS TV app with three modes on its home screen, and two rows of buttons that open other apps on the TV, such as Netflix and YouTube:
 
