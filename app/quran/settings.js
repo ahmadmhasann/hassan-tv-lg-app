@@ -33,14 +33,14 @@
     return bridge;
   }
 
-  // The TV shows no screensaver over full-screen video, so when it is off the
-  // stream's hidden video is made full screen behind the app.
+  // The TV shows no screensaver over full-screen video. This helps only with the
+  // built-in player: hls.js plays just the sound, see app.js.
   function applyScreenSaver() {
     document.body.classList.toggle('always-on', !allowed);
   }
 
-  // That only helps while playing, so the app also asks to be consulted before
-  // the screensaver starts. LG does not document this, and a TV may ignore it.
+  // So what keeps the screensaver away is asking to be consulted before it
+  // starts. LG does not document this, and a TV may ignore it.
   // Registered once: the TV does not accept the same name again soon after.
   function answerScreenSaver() {
     if (!window.PalmServiceBridge) { return; }

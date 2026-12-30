@@ -17,8 +17,31 @@
       timeoutRetry: again, errorRetry: again
     } };
   }
+
+  // The stream has a picture that is never shown. Playing it takes the TV's video
+  // hardware, and the TV's screensaver is then black, without its moving colours.
+  // So only the sound reaches the player. These are hls.js's own steps, so check
+  // them when updating hls.js.
+  function soundOnly(BufferController) {
+    return class extends BufferController {
+      onBufferCodecs(event, tracks) {
+        var sound = Object.assign({}, tracks); // hls.js still needs the original
+        delete sound.video;
+        super.onBufferCodecs(event, sound);
+      }
+      onBufferAppending(event, data) {
+        if (data.type !== 'video') { super.onBufferAppending(event, data); }
+      }
+      onFragParsed(event, data) {
+        data.frag.elementaryStreams.video = null; // or it waits for the picture
+        super.onFragParsed(event, data);
+      }
+    };
+  }
+
   var HLS_CONFIG = {
     loader: window.StreamService.Loader,
+    bufferController: soundOnly(window.Hls.DefaultConfig.bufferController),
     backBufferLength: 30,
     liveSyncDurationCount: 5,
     startFragPrefetch: true, // before attach(), see load()
