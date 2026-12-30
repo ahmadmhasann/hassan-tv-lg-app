@@ -1,6 +1,6 @@
 {
   "id": "org.hassantv.app",
-  "version": "0.24.8",
+  "version": "0.24.10",
   "vendor": "Personal",
   "type": "web",
   "main": "index.html",
