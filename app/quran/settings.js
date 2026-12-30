@@ -48,7 +48,8 @@
       if (reply.returnValue === false) { console.warn('screensaver: ' + reply.errorText); }
       if (reply.state !== 'Active') { return; }
       var night = document.body.classList.contains('night');
-      var ack = document.hidden || (allowed && !night); // true lets it start
+      // True lets it start. It would turn a screen that is off on again.
+      var ack = document.hidden || (allowed && !night && !window.ScreenOff.isOff());
       answer = send('responseScreenSaverRequest', {
         clientName: CLIENT, ack: ack, timestamp: reply.timestamp
       }, function (result) {
