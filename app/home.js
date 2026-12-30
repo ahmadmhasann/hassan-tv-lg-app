@@ -7,17 +7,20 @@
   var MESSAGE_MS = 5000;
   var OPENING_MS = 380; // as long as the animation in home.css
   var NOT_INSTALLED = -101;
-  var KEY = { LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40, BACK: 461, ZERO: 48 };
+  var KEY = { LEFT: 37, UP: 38, RIGHT: 39, DOWN: 40, BACK: 461, ZERO: 48, GREEN: 404, YELLOW: 405, BLUE: 406 };
 
   function toArray(found) { return Array.prototype.slice.call(found); }
 
   var rows = toArray(document.querySelectorAll('.row')).map(function (row) { return toArray(row.querySelectorAll('button')); });
   var buttons = Array.prototype.concat.apply([], rows);
-  var byNumber = {};
+  var byKey = {}; // key code -> the button that shows this number or colour
   buttons.forEach(function (btn) {
     var number = btn.querySelector('.number');
-    if (number) { byNumber[number.textContent] = btn; }
+    if (number) { byKey[KEY.ZERO + Number(number.textContent)] = btn; }
   });
+  byKey[KEY.GREEN] = document.querySelector('.quran');
+  byKey[KEY.YELLOW] = document.querySelector('.live');
+  byKey[KEY.BLUE] = document.querySelector('.playlists');
   var messageEl = document.getElementById('message');
   var messageTimer = null;
 
@@ -61,6 +64,8 @@
     openingTimer = setTimeout(function () { location.href = btn.getAttribute('data-page'); }, OPENING_MS);
   }
 
+  function nameOf(btn) { return (btn.querySelector('.name') || {}).textContent || btn.querySelector('img').alt; }
+
   function colorsOf(btn) { return btn.getAttribute('data-colors').split(' '); }
 
   // The browser may show this page again as it was left.
@@ -87,7 +92,7 @@
     btn.addEventListener('focus', function () { window.Aurora.tint.apply(null, colorsOf(btn)); });
     btn.addEventListener('click', function () {
       var app = btn.getAttribute('data-app');
-      if (app) { openApp(app, btn.querySelector('.name').textContent); } else { openPage(btn); }
+      if (app) { openApp(app, nameOf(btn)); } else { openPage(btn); }
     });
     // Magic Remote pointer: hovering moves the focus too.
     btn.addEventListener('mouseenter', function () { btn.focus(); });
@@ -121,10 +126,10 @@
       if (tv && tv.platformBack && !e.repeat) { tv.platformBack(); }
       return;
     }
-    // The number buttons open the button that shows the number.
-    var numbered = byNumber[e.keyCode - KEY.ZERO];
-    if (numbered) {
-      if (!e.repeat) { numbered.focus(); numbered.click(); }
+    // The number and colour buttons open what shows them.
+    var direct = byKey[e.keyCode];
+    if (direct) {
+      if (!e.repeat) { direct.focus(); direct.click(); }
       return;
     }
     switch (e.keyCode) {

@@ -8,7 +8,7 @@ An LG webOS TV app with three modes on its home screen, and two rows of buttons 
 | Live TV | Plays the channels of an M3U playlist, in `app/live/` |
 | Playlists | Plays any M3U playlists the user adds, in `app/playlists/` |
 
-On the remote, the arrows move between the buttons and OK opens one. The number buttons open them directly: 1 for Quran, 2 for Live TV, 3 for Playlists, 4 for OSN+, 5 for Apple TV, 6 for TOD, 7 for Spotify, 8 for Yango Play, 9 for WATCH IT. Netflix, Disney+, Prime Video, Shahid, YouTube and the web browser have no number. The home icon, or the red button anywhere, returns to the home screen; in Quran, Back only closes the settings or night mode. On the home screen, Back leaves the app.
+On the remote, the arrows move between the buttons and OK opens one. The coloured buttons open the modes: green for Quran, yellow for Live TV, blue for Playlists. The number buttons open the apps that show them: 1 for OSN+, 2 for Apple TV, 3 for TOD, 4 for Spotify, 5 for Yango Play, 6 for WATCH IT, 7 for Shahid, 8 for YouTube, 9 for the web browser. The home icon, or the red button anywhere, returns to the home screen; in Quran, Back only closes the settings or night mode. On the home screen, Back leaves the app.
 
 ## Install on the TV
 
@@ -111,7 +111,7 @@ The arrow keys and Enter act as the remote.
 
 ## Good to know
 
-- **Adding a TV app to the home screen:** copy one of the buttons with `data-app` in `app/index.html`, put the app's ID in its `data-app`, and its icon in `app/apps/`. The app must be installed on the TV. A row fits six.
+- **Adding a TV app to the home screen:** copy one of the buttons with `data-app` in `app/index.html`, put the app's ID in its `data-app`, and its icon in `app/apps/`. The app must be installed on the TV. A row fits nine.
 - **Adding a mode:** make a page for it, then put its address in `data-page` on its button in `app/index.html`. Give the page a home button, and make the red button go home too: the TV's own Back handling is off (`disableBackHistoryAPI`).
 - **Changing the version:** update it in `app/appinfo.json`, and in both `version` and the `install-tv` script in `package.json`.
 - **Changing the app icon:** give the new files new names, and put them in `app/appinfo.json`. The TV's menu keeps showing the old picture if the names stay the same.
