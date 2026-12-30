@@ -16,8 +16,8 @@ header, button { animation: rise 0.7s cubic-bezier(0.2, 0.9, 0.3, 1) backwards; 
 .row:nth-of-type(3) button { animation-delay: 0.42s; }
 
 header { display: flex; justify-content: space-between; align-items: center; height: 140px; margin-bottom: 30px; }
-h1 img { display: block; height: 140px; }
-#now { text-align: right; text-shadow: 0 2px 24px rgba(3, 2, 28, 0.7); }
+h1 img { display: block; height: 124px; }
+#now { margin-top: -20px; text-shadow: 0 2px 24px rgba(3, 2, 28, 0.7); }
 #clock { font-size: 92px; font-weight: 300; line-height: 1; letter-spacing: -2px; font-variant-numeric: tabular-nums; }
 #date { margin-top: 10px; font-size: 30px; color: #e3e2fa; }
 
