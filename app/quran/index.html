@@ -158,6 +158,20 @@
       <button id="cities-close" type="button" data-row="9">رجوع</button>
     </div>
   </div>
+  <div id="night">
+    <div id="night-block">
+      <!-- Dashes on the circles are the marks: twelve small ones, four larger. -->
+      <svg id="night-analog" viewBox="-100 -100 200 200" aria-hidden="true">
+        <circle r="92" pathLength="120" stroke-width="7" stroke-dasharray="0.4 9.6" stroke-dashoffset="0.2"/>
+        <circle r="88" pathLength="120" stroke-width="15" stroke-dasharray="0.8 29.2" stroke-dashoffset="0.4"/>
+        <path id="night-hour" d="M0 10V-48" stroke-width="6"/>
+        <path id="night-minute" d="M0 14V-74" stroke-width="3.5"/>
+        <circle r="3" stroke-width="5"/>
+      </svg>
+      <p id="night-title"></p>
+      <div id="night-prayer"></div>
+    </div>
+  </div>
   <script src="lib/hls.light.min.js"></script>
   <script src="config.js"></script>
   <script src="loader.js"></script>

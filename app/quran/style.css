@@ -76,7 +76,7 @@ h3 { margin-bottom: 16px; font-size: 40px; color: var(--accent); }
 #prayers svg { flex: none; width: 36px; height: 36px; fill: var(--accent); }
 #prayers div { margin-right: 12px; line-height: 1.25; }
 #prayers .countdown { font-size: 24px; text-align: center; font-variant-numeric: tabular-nums; }
-.rounded, .night .exact, .night .seconds { display: none; }
+.rounded, .night .exact { display: none; }
 .night .rounded { display: inline; }
 #prayers .countdown:empty { display: none; }
 #prayers .time { display: inline-block; margin-right: 12px; direction: ltr; color: var(--accent); }
@@ -115,20 +115,20 @@ button svg { flex: none; width: 40px; height: 40px; margin-left: 16px; fill: cur
 #night-open::after { background: #3fb950; }
 #home::after { background: #e5484d; }
 
-/* Night mode: only the clock, the current programme and the next prayer */
-.night #screen { background: #000; cursor: none; }
-.night #screen > * { visibility: hidden; }
-.night #progress { opacity: 0; } /* schedule.js sets its visibility */
-.night #clock, .night #now-title, .night #prayers .next {
-  visibility: visible; position: fixed; right: 160px; left: 160px;
-  min-height: 0; margin: 0; text-align: center; font-weight: normal; color: #8c8573;
-}
-.night #clock { top: 250px; font-size: 200px; }
-.night #now-title { top: 560px; font-size: 60px; }
-.night #prayers .next { top: 780px; font-size: 44px; color: #6e6959; background: none; }
-.night #prayers .next svg { width: 52px; height: 52px; fill: #7d6a3a; }
-.night #prayers .next .time { color: #7d6a3a; }
-.night #prayers .next .countdown { font-size: 40px; }
+/* Night mode: only the clock, the current programme and the next prayer, in dim
+   white on black. night.js fills the block and moves it around the screen. */
+#night { display: none; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 3; background: #000; color: #fff; cursor: none; }
+.night #night { display: block; }
+#night-block { position: absolute; top: 0; left: 0; width: 860px; text-align: center; opacity: 0; transition: opacity 1.5s; }
+#night-block.shown { opacity: 0.45; }
+#night-analog { display: block; width: 400px; height: 400px; margin: 0 auto; fill: none; stroke: currentColor; stroke-linecap: round; }
+#night-analog circle { stroke-linecap: butt; }
+#night-title { margin-top: 28px; font-size: 48px; line-height: 1.4; }
+#night-prayer { display: flex; align-items: center; justify-content: center; margin-top: 36px; font-size: 36px; line-height: 1.4; }
+#night-prayer svg { flex: none; width: 48px; height: 48px; margin-left: 20px; fill: currentColor; }
+#night-prayer div { display: flex; }
+#night-prayer .time { display: inline-block; margin-right: 14px; direction: ltr; }
+#night-prayer .countdown { margin-right: 36px; }
 
 #settings {
   position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 2;
